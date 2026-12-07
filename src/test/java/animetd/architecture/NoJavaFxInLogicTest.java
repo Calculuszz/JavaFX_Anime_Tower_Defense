@@ -21,10 +21,11 @@ class NoJavaFxInLogicTest {
     private static final List<String> PURE_PACKAGES = List.of(
             "src/main/java/animetd/logic",
             "src/main/java/animetd/entity",
+            "src/main/java/animetd/data",
             "src/main/java/animetd/gui/fake");
 
     @Test
-    @DisplayName("logic, entity and gui.fake contain no javafx imports")
+    @DisplayName("logic, entity, data and gui.fake contain no javafx imports")
     void noJavaFxImports() throws IOException {
         List<Path> offenders = new java.util.ArrayList<>();
         for (String dir : PURE_PACKAGES) {
