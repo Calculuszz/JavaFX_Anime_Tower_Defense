@@ -1,0 +1,82 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+group = 'animetd'
+version = '0.1.0'
+
+// JavaFX 21 is the LTS line and runs on any JDK 21 or newer.
+def javafxVersion = '21.0.13'
+def javafxModules = ['base', 'graphics', 'controls', 'media']
+
+/*
+ * JavaFX ships native code per OS, so the fat jar must bundle the natives of every
+ * platform it should run on. By default we bundle the platform that builds the jar.
+ * Add more with: gradlew shadowJar -PjavafxPlatforms=win,mac,mac-aarch64,linux
+ */
+def detectPlatform() {
+    def os = System.getProperty('os.name').toLowerCase()
+    def arm = System.getProperty('os.arch').toLowerCase().contains('aarch64')
+    if (os.contains('win')) return 'win'
+    if (os.contains('mac')) return arm ? 'mac-aarch64' : 'mac'
+    return arm ? 'linux-aarch64' : 'linux'
+}
+def javafxPlatforms = project.hasProperty('javafxPlatforms')
+        ? project.property('javafxPlatforms').toString().split(',')*.trim()
+        : [detectPlatform()]
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    javafxModules.each { module ->
+        javafxPlatforms.each { platform ->
+            implementation "org.openjfx:javafx-${module}:${javafxVersion}:${platform}"
+        }
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // Target Java 21 so the jar also runs on classmates' JDK 21 installs.
+    options.release = 21
+    options.compilerArgs << '-Xlint:all'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+}
+
+application {
+    // Launcher does not extend Application, which lets the fat jar start JavaFX from the classpath.
+    mainClass = 'animetd.Launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+shadowJar {
+    archiveFileName = 'AnimeTowerDefense.jar'
+    // Lets JavaFX load its native libraries on JDK 24+ without a console warning.
+    manifest {
+        attributes 'Enable-Native-Access': 'ALL-UNNAMED'
+    }
+    mergeServiceFiles()
+}
+
+// `gradlew build` also produces the runnable fat jar in build/libs.
+tasks.named('build') {
+    dependsOn shadowJar
+}
