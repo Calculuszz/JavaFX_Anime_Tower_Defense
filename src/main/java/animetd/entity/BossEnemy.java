@@ -98,4 +98,14 @@ public class BossEnemy extends Enemy implements SkillUser {
     public boolean isSkillReady() {
         return skillTimer <= 0;
     }
+
+    /**
+     * A healed boss would be too hard to kill, so healers skip it.
+     *
+     * @return {@code false}
+     */
+    @Override
+    public boolean canBeHealed() {
+        return false;
+    }
 }
