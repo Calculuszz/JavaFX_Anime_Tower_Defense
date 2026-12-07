@@ -80,7 +80,8 @@ public class GameState implements GameStateView {
      *   <li>enemies walk (and the boss summons),</li>
      *   <li>units count down, attack, use ready skills and hand over their arrows,</li>
      *   <li>arrows fly and hit,</li>
-     *   <li>clean up: dead enemies pay their reward, enemies at the base hurt it,</li>
+     *   <li>clean up: dead enemies pay their reward and run {@code onDeath} (e.g. split),
+     *   enemies at the base hurt it,</li>
      *   <li>decide: base HP 0 means lost, all waves cleared means won.</li>
      * </ol>
      * Nothing happens unless the stage is {@link GameStatus#RUNNING}.
@@ -122,20 +123,26 @@ public class GameState implements GameStateView {
     }
 
     /**
-     * Removes what is finished. Done after all loops, because removing from a list while
-     * looping over it throws {@code ConcurrentModificationException}.
+     * Removes what is finished, then calls {@link Enemy#onDeath(GameState)} for each
+     * killed enemy. Collecting killed enemies first avoids {@code ConcurrentModificationException}
+     * if {@code onDeath} spawns new enemies (such as {@link animetd.entity.SplitterEnemy}).
      */
     private void cleanUp() {
+        List<Enemy> killed = new ArrayList<>();
         Iterator<Enemy> it = enemies.iterator();
         while (it.hasNext()) {
             Enemy enemy = it.next();
             if (enemy.isDead()) {
                 economy.earn(enemy.getReward());
+                killed.add(enemy);
                 it.remove();
             } else if (enemy.reachedEnd()) {
                 baseHp = Math.max(0, baseHp - enemy.getBaseDamage());
                 it.remove();
             }
+        }
+        for (Enemy enemy : killed) {
+            enemy.onDeath(this);
         }
         projectiles.removeIf(Projectile::isFinished);
     }
