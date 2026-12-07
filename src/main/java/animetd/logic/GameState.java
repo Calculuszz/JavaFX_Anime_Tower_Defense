@@ -6,6 +6,7 @@ import animetd.entity.EnemyType;
 import animetd.entity.Projectile;
 import animetd.entity.Renderable;
 import animetd.entity.SkillUser;
+import animetd.entity.TargetMode;
 import animetd.entity.Unit;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
@@ -46,6 +47,7 @@ public class GameState implements GameStateView {
     private final List<Projectile> projectiles = new ArrayList<>();
     private GameStatus status = GameStatus.RUNNING;
     private int baseHp = Constants.MAX_BASE_HP;
+    private double speed = 1.0;
 
     /**
      * Creates an empty stage: no money, no waves and a straight road. It never ends by
@@ -85,6 +87,8 @@ public class GameState implements GameStateView {
      *   <li>decide: base HP 0 means lost, all waves cleared means won.</li>
      * </ol>
      * Nothing happens unless the stage is {@link GameStatus#RUNNING}.
+     * Everything moves and counts down by {@code deltaSeconds * speed}, so toggling speed
+     * between {@code 1.0} and {@code 2.0} speeds up the entire simulation uniformly.
      *
      * @param deltaSeconds seconds since the previous frame
      */
@@ -93,20 +97,21 @@ public class GameState implements GameStateView {
         if (status != GameStatus.RUNNING || deltaSeconds <= 0) {
             return;
         }
+        double dt = deltaSeconds * speed;
         // 1. New enemies from the timetable.
-        for (EnemyType type : waveManager.update(deltaSeconds, enemies.isEmpty())) {
+        for (EnemyType type : waveManager.update(dt, enemies.isEmpty())) {
             spawnEnemy(type.create(path));
         }
         // 2. Enemies. Loop over a copy: the boss's summon adds to the real list meanwhile.
         for (Enemy enemy : new ArrayList<>(enemies)) {
-            enemy.update(deltaSeconds);
+            enemy.update(dt);
             if (!enemy.isDead() && enemy instanceof SkillUser user && user.isSkillReady()) {
                 user.useSkill(this);
             }
         }
         // 3. Units. Skills are used automatically when there is something to use them on.
         for (Unit unit : units) {
-            unit.update(deltaSeconds);
+            unit.update(dt);
             unit.attack(enemies);
             if (unit.wantsToUseSkill(enemies)) {
                 unit.useSkill(this);
@@ -115,11 +120,47 @@ public class GameState implements GameStateView {
         }
         // 4. Arrows.
         for (Projectile projectile : projectiles) {
-            projectile.update(deltaSeconds);
+            projectile.update(dt);
         }
         // 5. and 6.
         cleanUp();
         decideResult();
+    }
+
+    /**
+     * Switches the game speed between normal ({@code 1.0}) and double ({@code 2.0}).
+     */
+    public void toggleSpeed() {
+        speed = (speed == 1.0) ? 2.0 : 1.0;
+    }
+
+    /**
+     * Returns the current simulation speed multiplier ({@code 1.0} or {@code 2.0}).
+     *
+     * @return {@code 1.0} or {@code 2.0}
+     */
+    public double getSpeed() {
+        return speed;
+    }
+
+    /**
+     * Moves a unit to its next target mode: {@code FIRST -> STRONGEST -> CLOSEST -> FIRST}.
+     *
+     * @param unit a unit placed on this map
+     * @return the new mode, for the GUI to show
+     * @throws IllegalArgumentException if {@code unit} is null or not on this map
+     */
+    public TargetMode cycleTargetMode(Unit unit) {
+        if (unit == null || !units.contains(unit)) {
+            throw new IllegalArgumentException("unit must be placed on this map");
+        }
+        TargetMode next = switch (unit.getTargetMode()) {
+            case FIRST -> TargetMode.STRONGEST;
+            case STRONGEST -> TargetMode.CLOSEST;
+            case CLOSEST -> TargetMode.FIRST;
+        };
+        unit.setTargetMode(next);
+        return next;
     }
 
     /**

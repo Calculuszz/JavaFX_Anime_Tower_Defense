@@ -19,7 +19,13 @@ public enum EnemyType {
     /** Flies, so only some units can hit it. */
     FLYING,
     /** Huge HP, summons minions. */
-    BOSS;
+    BOSS,
+    /** Blocks the first 3 hits completely. */
+    SHIELD,
+    /** Periodically heals nearby allies within 128 px. */
+    HEALER,
+    /** Splits into 2 smaller, faster enemies on death (2 generations). */
+    SPLITTER;
 
     /**
      * Creates a new enemy of this kind at the start of the path.
@@ -34,6 +40,9 @@ public enum EnemyType {
             case TANK -> new TankEnemy(path);
             case FLYING -> new FlyingEnemy(path);
             case BOSS -> new BossEnemy(path);
+            case SHIELD -> new ShieldEnemy(path);
+            case HEALER -> new HealerEnemy(path);
+            case SPLITTER -> new SplitterEnemy(path);
         };
     }
 }
