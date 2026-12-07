@@ -151,11 +151,7 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
      */
     protected abstract void performSkill(List<Enemy> inRange, GameState state);
 
-    /**
-     * Returns whether the skill can be used now.
-     *
-     * @return {@code true} when the skill cooldown has finished
-     */
+    @Override
     public boolean isSkillReady() {
         return skillTimer <= 0;
     }
@@ -163,6 +159,35 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
     @Override
     public double getSkillCooldown() {
         return skillCooldown;
+    }
+
+    /**
+     * Decides whether the game loop should use this unit's skill now (skills are used
+     * automatically). The skill must be ready, and there must be something for it to do:
+     * by default a living enemy in range, so a sword slash is not wasted on empty air.
+     *
+     * @param enemies all enemies on the map
+     * @return {@code true} if the skill should be used this frame
+     */
+    public final boolean wantsToUseSkill(List<Enemy> enemies) {
+        if (!isSkillReady()) {
+            return false;
+        }
+        if (skillNeedsTargetInRange()) {
+            return !enemiesInRange(enemies).isEmpty();
+        }
+        return enemies.stream().anyMatch(e -> !e.isDead());
+    }
+
+    /**
+     * Hook for {@link #wantsToUseSkill(List)}: whether the skill is useless without an
+     * enemy in range. Most skills hit enemies, so the default is {@code true}. A skill
+     * that helps the player instead (such as giving money) overrides this.
+     *
+     * @return {@code true} if the skill needs an enemy in range
+     */
+    protected boolean skillNeedsTargetInRange() {
+        return true;
     }
 
     // ----- Upgradable -----
