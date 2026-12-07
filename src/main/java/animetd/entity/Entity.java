@@ -35,6 +35,18 @@ public abstract class Entity implements Renderable {
     }
 
     /**
+     * Advances this object by one frame: an enemy walks, a unit counts down its cooldown,
+     * a projectile flies.
+     *
+     * <p>Why abstract: every kind of entity changes over time in its own way. The game loop
+     * can then call {@code entity.update(dt)} on any entity without knowing its class, and
+     * Java runs the right version (polymorphism).</p>
+     *
+     * @param deltaSeconds seconds since the previous frame
+     */
+    public abstract void update(double deltaSeconds);
+
+    /**
      * Moves the entity to a new position. Only subclasses may move an entity, so the GUI
      * cannot change positions by accident.
      *

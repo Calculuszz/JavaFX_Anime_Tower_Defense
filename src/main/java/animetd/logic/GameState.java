@@ -1,5 +1,6 @@
 package animetd.logic;
 
+import animetd.entity.Enemy;
 import animetd.entity.Renderable;
 import animetd.util.Constants;
 
@@ -20,7 +21,7 @@ import java.util.List;
  */
 public class GameState implements GameStateView {
 
-    private final List<Renderable> renderables = new ArrayList<>();
+    private final List<Enemy> enemies = new ArrayList<>();
     private GameStatus status = GameStatus.RUNNING;
     private int money;
     private int baseHp = Constants.MAX_BASE_HP;
@@ -78,12 +79,47 @@ public class GameState implements GameStateView {
     }
 
     /**
+     * Adds an enemy to the map. Used by waves (step 3) and by the boss's summon skill.
+     *
+     * @param enemy the enemy to add
+     * @throws IllegalArgumentException if {@code enemy} is null
+     */
+    public void spawnEnemy(Enemy enemy) {
+        if (enemy == null) {
+            throw new IllegalArgumentException("enemy must not be null");
+        }
+        enemies.add(enemy);
+    }
+
+    /**
+     * Returns the enemies on the map as a read-only copy. Units use this to find targets.
+     *
+     * @return an unmodifiable list, never {@code null}
+     */
+    public List<Enemy> getEnemies() {
+        return Collections.unmodifiableList(new ArrayList<>(enemies));
+    }
+
+    /**
+     * Gives the player money, for example from a kill or the support unit's skill.
+     *
+     * @param amount money to add, {@code 0} or greater
+     * @throws IllegalArgumentException if {@code amount} is negative
+     */
+    public void addMoney(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("amount must not be negative: " + amount);
+        }
+        money += amount;
+    }
+
+    /**
      * Returns a read-only copy, so the GUI cannot add or remove objects by mistake.
      *
      * @return an unmodifiable list, never {@code null}
      */
     @Override
     public List<Renderable> getRenderables() {
-        return Collections.unmodifiableList(new ArrayList<>(renderables));
+        return Collections.unmodifiableList(new ArrayList<>(enemies));
     }
 }
