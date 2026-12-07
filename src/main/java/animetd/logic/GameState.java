@@ -7,6 +7,7 @@ import animetd.entity.Projectile;
 import animetd.entity.Renderable;
 import animetd.entity.SkillUser;
 import animetd.entity.Unit;
+import animetd.entity.UnitType;
 import animetd.util.Constants;
 
 import java.util.ArrayList;
@@ -150,6 +151,152 @@ public class GameState implements GameStateView {
         } else if (waveManager.getTotalWaves() > 0 && waveManager.isFinished()
                 && enemies.isEmpty()) {
             status = GameStatus.WON;
+        }
+    }
+
+    // ----- Player actions (called by the GUI) -----
+
+    /**
+     * Buys a unit and places it in the middle of a tile. Every check happens before any
+     * money is taken, so a failed attempt never costs the player anything.
+     *
+     * <pre>
+     * placeUnit(ARCHER, 5, 2) with 300 money:
+     *   tile is not road and inside the map    ok
+     *   tile is empty                          ok
+     *   300 >= 120                             ok
+     *   money 300 - 120 = 180, Archer at (352, 160)   OK
+     * </pre>
+     *
+     * @param type which unit to buy
+     * @param col  column of the tile
+     * @param row  row of the tile
+     * @return {@link PlaceResult#OK}, or why the unit could not be placed
+     * @throws IllegalArgumentException if {@code type} is null
+     */
+    public PlaceResult placeUnit(UnitType type, int col, int row) {
+        if (type == null) {
+            throw new IllegalArgumentException("type must not be null");
+        }
+        if (!grid.isInside(col, row) || grid.isRoad(col, row)) {
+            return PlaceResult.NOT_BUILDABLE;
+        }
+        if (grid.getUnitAt(col, row) != null) {
+            return PlaceResult.OCCUPIED;
+        }
+        if (!economy.canAfford(type.getCost())) {
+            return PlaceResult.NOT_ENOUGH_MONEY;
+        }
+        economy.spend(type.getCost());
+        Unit unit = type.create(GridMap.centerX(col), GridMap.centerY(row));
+        units.add(unit);
+        grid.occupy(col, row, unit);
+        return PlaceResult.OK;
+    }
+
+    /**
+     * Sells a unit for half of everything spent on it (buying and upgrades) and frees its
+     * tile. Example: Archer bought for 120 and upgraded for 120 sells for 120. Arrows it
+     * already shot keep flying.
+     *
+     * @param unit the unit to sell
+     * @return {@code true} if sold, {@code false} if the unit is not on this map
+     */
+    public boolean sellUnit(Unit unit) {
+        if (unit == null || !units.contains(unit)) {
+            return false;
+        }
+        economy.earn(unit.getSellValue());
+        units.remove(unit);
+        grid.release(tileOf(unit.getX()), tileOf(unit.getY()));
+        return true;
+    }
+
+    /**
+     * Upgrades a unit if it is not at max level and the player can pay. Example: a level 1
+     * Swordsman costs 100 to upgrade, level 2 costs 200, level 3 cannot be upgraded.
+     *
+     * @param unit the unit to upgrade
+     * @return {@code true} if upgraded, {@code false} if not on this map, at max level,
+     *         or not enough money
+     */
+    public boolean upgradeUnit(Unit unit) {
+        if (unit == null || !units.contains(unit) || !unit.canUpgrade()
+                || !economy.canAfford(unit.getUpgradeCost())) {
+            return false;
+        }
+        economy.spend(unit.getUpgradeCost());   // read the cost before upgrade() raises it
+        unit.upgrade();
+        return true;
+    }
+
+    private static int tileOf(double pixels) {
+        return (int) Math.floor(pixels / Constants.TILE_SIZE);
+    }
+
+    /**
+     * Returns whether a unit could be placed on a tile (ignoring money). The GUI uses it
+     * to highlight free tiles.
+     *
+     * @param col column
+     * @param row row
+     * @return {@code true} if the tile is inside the map, not road, and empty
+     */
+    public boolean canPlace(int col, int row) {
+        return grid.canPlace(col, row);
+    }
+
+    /**
+     * Returns the unit on a tile, so a click on a tile can select a unit.
+     *
+     * @param col column
+     * @param row row
+     * @return the unit, or {@code null} if there is none
+     */
+    public Unit getUnitAt(int col, int row) {
+        return grid.getUnitAt(col, row);
+    }
+
+    /**
+     * Returns the placed units as a read-only copy.
+     *
+     * @return an unmodifiable list, never {@code null}
+     */
+    public List<Unit> getUnits() {
+        return Collections.unmodifiableList(new ArrayList<>(units));
+    }
+
+    /**
+     * Skips the rest of the break so the next wave starts now (the "next wave" button).
+     */
+    public void startNextWave() {
+        waveManager.startNextWave();
+    }
+
+    /**
+     * Returns the seconds until the next wave, for a countdown on screen.
+     *
+     * @return seconds left in the break, {@code 0} while a wave is running
+     */
+    public double getBreakTimeLeft() {
+        return waveManager.getBreakTimeLeft();
+    }
+
+    /**
+     * Pauses the stage. Only a running stage can be paused.
+     */
+    public void pause() {
+        if (status == GameStatus.RUNNING) {
+            status = GameStatus.PAUSED;
+        }
+    }
+
+    /**
+     * Resumes a paused stage. A won or lost stage stays over.
+     */
+    public void resume() {
+        if (status == GameStatus.PAUSED) {
+            status = GameStatus.RUNNING;
         }
     }
 
