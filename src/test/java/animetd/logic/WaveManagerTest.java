@@ -36,7 +36,7 @@ class WaveManagerTest {
         List<EnemyType> all = new ArrayList<>();
         int steps = (int) Math.round(seconds / 0.1);
         for (int i = 0; i < steps; i++) {
-            all.addAll(manager.update(0.1, fieldEmpty));
+            manager.update(0.1, fieldEmpty).forEach(r -> all.add(r.type()));
         }
         return all;
     }
@@ -55,7 +55,7 @@ class WaveManagerTest {
     @DisplayName("Wave 1 sends 5 NORMAL, 1.5 s apart")
     void firstWaveTiming() {
         waves.startNextWave();
-        assertEquals(List.of(EnemyType.NORMAL), waves.update(0.1, true));   // at 0 s
+        assertEquals(List.of(new SpawnRequest(EnemyType.NORMAL, 0)), waves.update(0.1, true));   // at 0 s
         assertTrue(run(waves, 1.3, false).isEmpty());                        // up to 1.4 s
         assertEquals(1, run(waves, 0.2, false).size());                      // 1.5 s
         assertEquals(3, run(waves, 4.5, false).size());                      // 3.0, 4.5, 6.0 s

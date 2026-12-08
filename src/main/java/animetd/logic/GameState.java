@@ -2,7 +2,6 @@ package animetd.logic;
 
 import animetd.data.StageData;
 import animetd.entity.Enemy;
-import animetd.entity.EnemyType;
 import animetd.entity.Projectile;
 import animetd.entity.Renderable;
 import animetd.entity.SkillUser;
@@ -38,7 +37,7 @@ public class GameState implements GameStateView {
         {0, GridMap.centerY(4)}, {Constants.MAP_WIDTH, GridMap.centerY(4)}
     };
 
-    private final Path path;
+    private final List<Path> paths;
     private final Economy economy;
     private final GridMap grid;
     private final WaveManager waveManager;
@@ -55,7 +54,7 @@ public class GameState implements GameStateView {
      * stages are loaded.
      */
     public GameState() {
-        this(new StageData(0, EMPTY_STAGE_ROAD, List.of()));
+        this(new StageData("Empty", 0, List.<double[][]>of(EMPTY_STAGE_ROAD), List.of()));
     }
 
     /**
@@ -69,9 +68,13 @@ public class GameState implements GameStateView {
         if (stage == null) {
             throw new IllegalArgumentException("stage must not be null");
         }
-        this.path = new Path(stage.path());
+        List<Path> roads = new ArrayList<>();
+        for (double[][] points : stage.paths()) {
+            roads.add(new Path(points));
+        }
+        this.paths = List.copyOf(roads);
         this.economy = new Economy(stage.startMoney());
-        this.grid = new GridMap(path);
+        this.grid = new GridMap(paths);
         this.waveManager = new WaveManager(stage.waves());
     }
 
@@ -99,8 +102,8 @@ public class GameState implements GameStateView {
         }
         double dt = deltaSeconds * speed;
         // 1. New enemies from the timetable.
-        for (EnemyType type : waveManager.update(dt, enemies.isEmpty())) {
-            spawnEnemy(type.create(path));
+        for (SpawnRequest request : waveManager.update(dt, enemies.isEmpty())) {
+            spawnEnemy(request.type().create(paths.get(request.pathIndex())));
         }
         // 2. Enemies. Loop over a copy: the boss's summon adds to the real list meanwhile.
         for (Enemy enemy : new ArrayList<>(enemies)) {
@@ -379,12 +382,21 @@ public class GameState implements GameStateView {
     }
 
     /**
-     * Returns the road, so the GUI can draw it.
+     * Returns the first road. Stages with one road only need this one.
      *
-     * @return the road enemies walk on
+     * @return road {@code 0}
      */
     public Path getPath() {
-        return path;
+        return paths.get(0);
+    }
+
+    /**
+     * Returns every road of the stage, so the GUI can draw them all.
+     *
+     * @return an unmodifiable list with at least one road
+     */
+    public List<Path> getPaths() {
+        return paths;
     }
 
     /**

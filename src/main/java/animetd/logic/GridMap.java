@@ -3,6 +3,8 @@ package animetd.logic;
 import animetd.entity.Unit;
 import animetd.util.Constants;
 
+import java.util.List;
+
 /**
  * The map as a grid of {@value Constants#MAP_COLS} x {@value Constants#MAP_ROWS} tiles of
  * {@value Constants#TILE_SIZE} pixels. It knows which tiles are road and which unit
@@ -24,19 +26,35 @@ public final class GridMap {
     private final Unit[][] units = new Unit[Constants.MAP_ROWS][Constants.MAP_COLS];
 
     /**
-     * Creates the grid and marks every tile the road passes through.
+     * Creates the grid for a stage with one road.
      *
      * @param path the road enemies walk on
      * @throws IllegalArgumentException if {@code path} is null
      */
     public GridMap(Path path) {
-        if (path == null) {
+        this(path == null ? null : List.of(path));
+    }
+
+    /**
+     * Creates the grid and marks every tile that any of the roads passes through, so no
+     * unit can be built on any road.
+     *
+     * @param paths the roads, at least one
+     * @throws IllegalArgumentException if {@code paths} is null, empty or holds null
+     */
+    public GridMap(List<Path> paths) {
+        if (paths == null || paths.isEmpty()) {
             throw new IllegalArgumentException("path must not be null");
         }
-        for (double d = 0; d < path.getLength(); d += SAMPLE_STEP) {
-            markRoad(path.pointAt(d));
+        for (Path path : paths) {
+            if (path == null) {
+                throw new IllegalArgumentException("path must not be null");
+            }
+            for (double d = 0; d < path.getLength(); d += SAMPLE_STEP) {
+                markRoad(path.pointAt(d));
+            }
+            markRoad(path.pointAt(path.getLength()));   // the loop may stop just before the end
         }
-        markRoad(path.pointAt(path.getLength()));   // the loop may stop just before the end
     }
 
     private void markRoad(double[] point) {

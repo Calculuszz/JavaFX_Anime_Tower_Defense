@@ -1,14 +1,18 @@
 package animetd.logic;
 
 import animetd.data.StageData;
+import animetd.data.StageId;
 import animetd.data.StageLoader;
 import animetd.entity.Unit;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -113,6 +117,84 @@ class FullStageTest {
                 "base HP " + state.getBaseHp() + ", wave " + state.getCurrentWave()
                         + ", " + state.getUnits().size() + " units after " + seconds + " s");
         assertTrue(state.getBaseHp() > 0);
+    }
+
+    @ParameterizedTest
+    @EnumSource(StageId.class)
+    @DisplayName("Every stage is lost when no unit is placed")
+    void everyStageLostWithoutUnits(StageId id) {
+        GameState state = new GameState(id.load());
+        playToEnd(state, () -> { });
+        assertEquals(GameStatus.LOST, state.getStatus(), id.name());
+    }
+
+    @ParameterizedTest
+    @EnumSource(StageId.class)
+    @DisplayName("Every stage can be won by a fixed-recipe bot that builds where the roads are densest")
+    void everyStageWonByBot(StageId id) {
+        GameState state = new GameState(id.load());
+        double seconds = playWithBot(state);
+        System.out.printf("[bot] %s %s: %s, base HP %d/%d, %d units, %.0f s%n", id, id.getName(),
+                state.getStatus(), state.getBaseHp(), state.getMaxBaseHp(),
+                state.getUnits().size(), seconds);
+        assertEquals(GameStatus.WON, state.getStatus(),
+                id + ": base HP " + state.getBaseHp() + ", wave " + state.getCurrentWave());
+    }
+
+    /**
+     * The bot's recipe, the same for every stage: buy Mage, Archer, Swordsman in turn on the
+     * free tile that sees the most road, and upgrade every unit whenever money allows.
+     */
+    static double playWithBot(GameState state) {
+        List<int[]> spots = tilesByRoadNearby(state);
+        UnitType[] buyOrder = {UnitType.MAGE, UnitType.ARCHER, UnitType.SWORDSMAN};
+        int[] next = {0};
+        return playToEnd(state, () -> {
+            if (next[0] < spots.size()) {
+                int[] spot = spots.get(next[0]);
+                UnitType type = buyOrder[next[0] % buyOrder.length];
+                if (state.placeUnit(type, spot[0], spot[1]) == PlaceResult.OK) {
+                    next[0]++;
+                }
+            }
+            for (Unit u : state.getUnits()) {
+                state.upgradeUnit(u);
+            }
+        });
+    }
+
+    /** Free tiles next to a road, the ones with the most road tiles within 2 tiles first. */
+    private static List<int[]> tilesByRoadNearby(GameState state) {
+        boolean[][] road = new boolean[Constants.MAP_ROWS][Constants.MAP_COLS];
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                road[r][c] = !state.canPlace(c, r);
+            }
+        }
+        List<int[]> spots = new ArrayList<>();   // {col, row, score}
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                if (road[r][c]) {
+                    continue;
+                }
+                int score = 0;
+                for (int dr = -2; dr <= 2; dr++) {
+                    for (int dc = -2; dc <= 2; dc++) {
+                        int rr = r + dr;
+                        int cc = c + dc;
+                        if (rr >= 0 && rr < Constants.MAP_ROWS && cc >= 0 && cc < Constants.MAP_COLS
+                                && road[rr][cc]) {
+                            score++;
+                        }
+                    }
+                }
+                if (score > 0) {
+                    spots.add(new int[] {c, r, score});
+                }
+            }
+        }
+        spots.sort(Comparator.comparingInt((int[] s) -> -s[2]).thenComparingInt(s -> -s[0]));
+        return spots;
     }
 
     /** Free tiles that touch the road, in the order the enemies walk past them. */
