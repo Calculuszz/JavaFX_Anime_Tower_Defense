@@ -1,0 +1,42 @@
+{
+  "name": "Snake Valley",
+  "startMoney": 350,
+  "paths": [
+    [[0, 480], [160, 480], [160, 96], [416, 96], [416, 480], [672, 480], [672, 96], [928, 96], [928, 288], [1280, 288]],
+    [[800, 576], [800, 416], [1120, 416], [1120, 288], [1280, 288]]
+  ],
+  "waves": [
+    { "groups": [ { "type": "NORMAL", "count": 8, "interval": 1.2 } ] },
+    { "groups": [ { "type": "NORMAL", "count": 8, "interval": 1.0 },
+                  { "type": "FAST", "count": 5, "interval": 0.8, "delay": 6 } ] },
+    { "groups": [ { "type": "NORMAL", "count": 8, "interval": 1.0 },
+                  { "type": "SHIELD", "count": 3, "interval": 1.5, "delay": 3 },
+                  { "type": "FLYING", "count": 3, "interval": 1.2, "delay": 6 } ] },
+    { "groups": [ { "type": "TANK", "count": 2, "interval": 3.0 },
+                  { "type": "NORMAL", "count": 6, "interval": 1.0, "delay": 2, "path": 1 },
+                  { "type": "SPLITTER", "count": 1, "interval": 0, "delay": 5 } ] },
+    { "groups": [ { "type": "FAST", "count": 10, "interval": 0.6 },
+                  { "type": "HEALER", "count": 1, "interval": 0, "delay": 2 },
+                  { "type": "FLYING", "count": 4, "interval": 1.0, "delay": 5, "path": 1 } ] },
+    { "groups": [ { "type": "TANK", "count": 4, "interval": 2.5 },
+                  { "type": "SHIELD", "count": 4, "interval": 1.2, "delay": 3, "path": 1 },
+                  { "type": "SPLITTER", "count": 2, "interval": 3.0, "delay": 6 } ] },
+    { "groups": [ { "type": "FLYING", "count": 8, "interval": 0.8 },
+                  { "type": "FAST", "count": 8, "interval": 0.5, "delay": 4, "path": 1 },
+                  { "type": "HEALER", "count": 2, "interval": 4.0, "delay": 2 } ] },
+    { "groups": [ { "type": "TANK", "count": 5, "interval": 2.0 },
+                  { "type": "NORMAL", "count": 12, "interval": 0.6, "delay": 3, "path": 1 },
+                  { "type": "SPLITTER", "count": 2, "interval": 3.0, "delay": 8 },
+                  { "type": "SHIELD", "count": 3, "interval": 1.5, "delay": 5 } ] },
+    { "groups": [ { "type": "TANK", "count": 6, "interval": 2.0 },
+                  { "type": "FAST", "count": 12, "interval": 0.5, "delay": 4, "path": 1 },
+                  { "type": "FLYING", "count": 8, "interval": 0.8, "delay": 8 },
+                  { "type": "HEALER", "count": 2, "interval": 4.0, "delay": 3 },
+                  { "type": "SHIELD", "count": 4, "interval": 1.2, "delay": 6, "path": 1 } ] },
+    { "groups": [ { "type": "BOSS", "count": 1, "interval": 0 },
+                  { "type": "HEALER", "count": 2, "interval": 1.0, "delay": 1 },
+                  { "type": "NORMAL", "count": 12, "interval": 1.0, "delay": 3, "path": 1 },
+                  { "type": "TANK", "count": 4, "interval": 3.0, "delay": 6 },
+                  { "type": "SPLITTER", "count": 2, "interval": 4.0, "delay": 10, "path": 1 } ] }
+  ]
+}
