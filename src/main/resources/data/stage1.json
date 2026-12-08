@@ -1,6 +1,9 @@
 {
+  "name": "Forest Road",
   "startMoney": 300,
-  "path": [[0, 96], [352, 96], [352, 416], [864, 416], [864, 160], [1280, 160]],
+  "paths": [
+    [[0, 96], [352, 96], [352, 416], [864, 416], [864, 160], [1280, 160]]
+  ],
   "waves": [
     { "groups": [ { "type": "NORMAL", "count": 5, "interval": 1.5 } ] },
     { "groups": [ { "type": "NORMAL", "count": 6, "interval": 1.2 },

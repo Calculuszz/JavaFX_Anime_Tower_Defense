@@ -2,7 +2,6 @@ package animetd.logic;
 
 import animetd.data.SpawnGroup;
 import animetd.data.WaveData;
-import animetd.entity.EnemyType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,16 +21,16 @@ import java.util.List;
  * break of {@value #BREAK_SECONDS} seconds (also before wave 1, so the player can place
  * units). {@link #startNextWave()} skips the rest of a break.</p>
  *
- * <p>Why it returns enemy types instead of spawning: it does not need to know
- * {@code GameState} or the road, so it can be tested alone with plain numbers.</p>
+ * <p>Why it returns {@link SpawnRequest}s instead of spawning: it does not need to know
+ * {@code GameState} or the roads, so it can be tested alone with plain numbers.</p>
  */
 public class WaveManager {
 
     /** Seconds of break before each wave. */
     public static final double BREAK_SECONDS = 10.0;
 
-    /** One entry of the timetable: at {@code time} seconds into the wave, send {@code type}. */
-    private record ScheduledSpawn(double time, EnemyType type) {
+    /** One entry of the timetable: at {@code time} seconds into the wave, send {@code request}. */
+    private record ScheduledSpawn(double time, SpawnRequest request) {
     }
 
     private final List<WaveData> waves;
@@ -63,10 +62,10 @@ public class WaveManager {
      * @param deltaSeconds seconds since the previous frame
      * @param fieldEmpty   {@code true} if no enemy is on the map now; a wave only ends
      *                     when its enemies are all gone
-     * @return enemy types to spawn now, in order; empty if none
+     * @return enemies to spawn now (type and road), in order; empty if none
      */
-    public List<EnemyType> update(double deltaSeconds, boolean fieldEmpty) {
-        List<EnemyType> toSpawn = new ArrayList<>();
+    public List<SpawnRequest> update(double deltaSeconds, boolean fieldEmpty) {
+        List<SpawnRequest> toSpawn = new ArrayList<>();
         if (finished || deltaSeconds <= 0) {
             return toSpawn;
         }
@@ -81,7 +80,7 @@ public class WaveManager {
         }
         // The list is sorted by time, so the entries that are due are always at the front.
         while (!schedule.isEmpty() && schedule.get(0).time() <= clock) {
-            toSpawn.add(schedule.remove(0).type());
+            toSpawn.add(schedule.remove(0).request());
         }
         if (schedule.isEmpty() && fieldEmpty && toSpawn.isEmpty()) {
             endWave();
@@ -95,7 +94,8 @@ public class WaveManager {
         clock = startClock;
         for (SpawnGroup group : waves.get(waveIndex).groups()) {
             for (int i = 0; i < group.count(); i++) {
-                schedule.add(new ScheduledSpawn(group.delay() + i * group.interval(), group.type()));
+                schedule.add(new ScheduledSpawn(group.delay() + i * group.interval(),
+                        new SpawnRequest(group.type(), group.path())));
             }
         }
         // Stable sort: entries with the same time keep the order of the JSON file.

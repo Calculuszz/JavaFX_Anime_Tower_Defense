@@ -89,6 +89,6 @@ class GridMapTest {
     void outside() {
         assertNull(grid.getUnitAt(-1, -1));
         assertFalse(grid.isRoad(-1, 1));
-        assertThrows(IllegalArgumentException.class, () -> new GridMap(null));
+        assertThrows(IllegalArgumentException.class, () -> new GridMap((Path) null));
     }
 }

@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,6 +28,16 @@ import java.util.List;
 public final class StageLoader {
 
     private static final Gson GSON = new Gson();
+
+    /**
+     * The file exactly as Gson reads it. It accepts both {@code "paths"} (many roads) and
+     * the older {@code "path"} (one road), then {@link #toStageData} turns it into the
+     * clean {@link StageData}. Keeping the raw shape private means the rest of the game
+     * only ever sees one format.
+     */
+    private record RawStage(String name, int startMoney, double[][] path, List<double[][]> paths,
+                            List<WaveData> waves) {
+    }
 
     private StageLoader() {
         // Only static methods.
@@ -72,31 +83,40 @@ public final class StageLoader {
     }
 
     private static StageData parse(Reader reader, String source) {
-        StageData data;
+        RawStage raw;
         try {
-            data = GSON.fromJson(reader, StageData.class);
+            raw = GSON.fromJson(reader, RawStage.class);
         } catch (JsonParseException e) {
             throw new IllegalArgumentException(source + " is not a valid stage: " + e.getMessage(), e);
         }
-        if (data == null) {
+        if (raw == null) {
             throw new IllegalArgumentException(source + " is empty");
         }
+        StageData data = toStageData(raw);
         validate(data);
         return data;
+    }
+
+    private static StageData toStageData(RawStage raw) {
+        List<double[][]> paths = new ArrayList<>();
+        if (raw.paths() != null) {
+            paths.addAll(raw.paths());
+        } else if (raw.path() != null) {
+            paths.add(raw.path());
+        }
+        String name = raw.name() == null ? "Unnamed stage" : raw.name();
+        return new StageData(name, raw.startMoney(), List.copyOf(paths), raw.waves());
     }
 
     private static void validate(StageData data) {
         if (data.startMoney() < 0) {
             throw new IllegalArgumentException("startMoney must not be negative");
         }
-        double[][] path = data.path();
-        if (path == null || path.length < 2) {
-            throw new IllegalArgumentException("path needs at least 2 points");
+        if (data.paths().isEmpty()) {
+            throw new IllegalArgumentException("a stage needs at least 1 path");
         }
-        for (int i = 0; i < path.length; i++) {
-            if (path[i] == null || path[i].length != 2) {
-                throw new IllegalArgumentException("path point " + (i + 1) + " must be [x, y]");
-            }
+        for (int p = 0; p < data.paths().size(); p++) {
+            validatePath(data.paths().get(p), "path " + p);
         }
         List<WaveData> waves = data.waves();
         if (waves == null || waves.isEmpty()) {
@@ -109,12 +129,24 @@ public final class StageLoader {
                 throw new IllegalArgumentException(where + ": needs at least 1 group");
             }
             for (int g = 0; g < wave.groups().size(); g++) {
-                validateGroup(wave.groups().get(g), where + " group " + (g + 1));
+                validateGroup(wave.groups().get(g), where + " group " + (g + 1),
+                        data.paths().size());
             }
         }
     }
 
-    private static void validateGroup(SpawnGroup group, String where) {
+    private static void validatePath(double[][] path, String where) {
+        if (path == null || path.length < 2) {
+            throw new IllegalArgumentException(where + " needs at least 2 points");
+        }
+        for (int i = 0; i < path.length; i++) {
+            if (path[i] == null || path[i].length != 2) {
+                throw new IllegalArgumentException(where + " point " + (i + 1) + " must be [x, y]");
+            }
+        }
+    }
+
+    private static void validateGroup(SpawnGroup group, String where, int pathCount) {
         if (group == null) {
             throw new IllegalArgumentException(where + ": is empty");
         }
@@ -126,6 +158,10 @@ public final class StageLoader {
         }
         if (group.interval() < 0 || group.delay() < 0) {
             throw new IllegalArgumentException(where + ": interval and delay must not be negative");
+        }
+        if (group.path() < 0 || group.path() >= pathCount) {
+            throw new IllegalArgumentException(where + ": path " + group.path()
+                    + " does not exist (the stage has " + pathCount + ")");
         }
     }
 }
