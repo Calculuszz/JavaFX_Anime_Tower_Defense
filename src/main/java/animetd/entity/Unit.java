@@ -33,6 +33,7 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
     private final double cooldown;
     private final double skillCooldown;
     private final Rarity rarity;
+    private final UnitType type;
     private final boolean canHitFlying;
     private final List<Projectile> pendingProjectiles = new ArrayList<>();
     private int damage;
@@ -61,6 +62,32 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
      */
     protected Unit(double x, double y, String spriteKey, int cost, int damage, double range,
                    double cooldown, double skillCooldown, Rarity rarity, boolean canHitFlying) {
+        this(x, y, spriteKey, cost, damage, range, cooldown, skillCooldown, rarity,
+                canHitFlying, null);
+    }
+
+    /**
+     * Creates a level 1 unit whose sprite, cost, damage and rarity come from its
+     * {@link UnitType}. This is how the 16 gacha types are built.
+     *
+     * @param x             x of the centre in map pixels
+     * @param y             y of the centre in map pixels
+     * @param type          the unit type, not null
+     * @param range         attack range in pixels, greater than {@code 0}
+     * @param cooldown      seconds between attacks, greater than {@code 0}
+     * @param skillCooldown seconds between skills, greater than {@code 0}
+     * @param canHitFlying  whether it can attack flying enemies
+     * @throws IllegalArgumentException if {@code type} is null or a number is out of range
+     */
+    protected Unit(double x, double y, UnitType type, double range, double cooldown,
+                   double skillCooldown, boolean canHitFlying) {
+        this(x, y, requireType(type).getSpriteKey(), type.getCost(), type.getDamage(), range,
+                cooldown, skillCooldown, type.getRarity(), canHitFlying, type);
+    }
+
+    private Unit(double x, double y, String spriteKey, int cost, int damage, double range,
+                 double cooldown, double skillCooldown, Rarity rarity, boolean canHitFlying,
+                 UnitType type) {
         super(x, y, spriteKey);
         if (cost <= 0 || damage < 0 || range <= 0 || cooldown <= 0 || skillCooldown <= 0) {
             throw new IllegalArgumentException("unit stats out of range");
@@ -75,6 +102,7 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
         this.skillCooldown = skillCooldown;
         this.rarity = rarity;
         this.canHitFlying = canHitFlying;
+        this.type = type;
         this.totalSpent = cost;
         this.skillTimer = skillCooldown;
     }
@@ -297,6 +325,23 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
         return result;
     }
 
+    private static UnitType requireType(UnitType type) {
+        if (type == null) {
+            throw new IllegalArgumentException("type must not be null");
+        }
+        return type;
+    }
+
+    /**
+     * Returns how much stronger this unit's effects are because of its rarity, for
+     * effects that are not plain damage (burn, slow, money).
+     *
+     * @return the rarity's attack multiplier, {@code 1.0} for Common
+     */
+    protected final double power() {
+        return rarity.getAttackMultiplier();
+    }
+
     // ----- Getters and setters -----
 
     /**
@@ -367,6 +412,11 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
     /** @return the current level, from 1 to {@value #MAX_LEVEL} */
     public int getLevel() {
         return level;
+    }
+
+    /** @return the unit type, or {@code null} for a unit built without one (tests) */
+    public UnitType getType() {
+        return type;
     }
 
     /** @return the gacha rarity */

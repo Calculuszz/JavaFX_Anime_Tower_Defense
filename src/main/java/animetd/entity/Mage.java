@@ -39,22 +39,34 @@ public class Mage extends Unit {
      * @param y y of the centre in map pixels
      */
     public Mage(double x, double y) {
-        super(x, y, "unit/mage", COST, DAMAGE, RANGE, COOLDOWN, SKILL_COOLDOWN,
-                Rarity.RARE, true);
+        this(x, y, UnitType.MAGE);
+    }
+
+    /**
+     * Creates a unit of one of this line's {@link UnitType}s.
+     *
+     * @param x    x of the centre in map pixels
+     * @param y    y of the centre in map pixels
+     * @param type the type, which must belong to the {@link UnitLine#MAGE} line
+     * @throws IllegalArgumentException if {@code type} is null or from another line
+     */
+    public Mage(double x, double y, UnitType type) {
+        super(x, y, UnitType.checkLine(type, UnitLine.MAGE), RANGE, COOLDOWN,
+                SKILL_COOLDOWN, true);
     }
 
     @Override
     protected void performAttack(List<Enemy> inRange) {
         for (Enemy e : inRange) {
             dealDamage(e, 1.0, true);
-            e.applyEffect(new BurnEffect(BURN_DPS, BURN_DURATION));
+            e.applyEffect(new BurnEffect(BURN_DPS * power(), BURN_DURATION));
         }
     }
 
     @Override
     protected void performSkill(List<Enemy> inRange, GameState state) {
         for (Enemy e : inRange) {
-            e.applyEffect(new BurnEffect(SKILL_BURN_DPS, SKILL_BURN_DURATION));
+            e.applyEffect(new BurnEffect(SKILL_BURN_DPS * power(), SKILL_BURN_DURATION));
         }
     }
 }

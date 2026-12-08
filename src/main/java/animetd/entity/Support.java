@@ -40,20 +40,43 @@ public class Support extends Unit {
      * @param y y of the centre in map pixels
      */
     public Support(double x, double y) {
-        super(x, y, "unit/support", COST, DAMAGE, RANGE, COOLDOWN, SKILL_COOLDOWN,
-                Rarity.EPIC, true);
+        this(x, y, UnitType.SUPPORT);
+    }
+
+    /**
+     * Creates a unit of one of this line's {@link UnitType}s.
+     *
+     * @param x    x of the centre in map pixels
+     * @param y    y of the centre in map pixels
+     * @param type the type, which must belong to the {@link UnitLine#SUPPORT} line
+     * @throws IllegalArgumentException if {@code type} is null or from another line
+     */
+    public Support(double x, double y, UnitType type) {
+        super(x, y, UnitType.checkLine(type, UnitLine.SUPPORT), RANGE, COOLDOWN,
+                SKILL_COOLDOWN, true);
     }
 
     @Override
     protected void performAttack(List<Enemy> inRange) {
         for (Enemy e : inRange) {
-            e.applyEffect(new SlowEffect(SLOW_PERCENT, SLOW_DURATION));
+            // Support has no damage, so its rarity makes the slow last longer instead.
+            e.applyEffect(new SlowEffect(SLOW_PERCENT, SLOW_DURATION * power()));
         }
     }
 
     @Override
     protected void performSkill(List<Enemy> inRange, GameState state) {
-        state.addMoney(SKILL_MONEY);
+        state.addMoney(getSkillMoney());
+    }
+
+    /**
+     * Returns the money Golden Blessing gives: {@value #SKILL_MONEY} times the rarity's
+     * attack multiplier, for example 50 for Support and 110 for Goddess.
+     *
+     * @return money per skill use
+     */
+    public int getSkillMoney() {
+        return (int) Math.round(SKILL_MONEY * power());
     }
 
     /**
