@@ -12,12 +12,12 @@ import animetd.logic.Path;
  * units, it walks to the base like other enemies, and its special power is the skill.
  * Implementing only the interfaces that fit is how Java lets a class pick its abilities.</p>
  *
- * <p>Two overrides make it special:
+ * <p>Two overrides make it special:</p>
  * <ul>
  *   <li>{@link #applyEffect(StatusEffect)} ignores stuns, so the boss cannot be stopped,</li>
  *   <li>{@link #update(double)} also counts down the skill timer.</li>
  * </ul>
- * The game loop (step 3) calls {@link #useSkill(GameState)} when {@link #isSkillReady()}.</p>
+ * <p>The game loop (step 3) calls {@link #useSkill(GameState)} when {@link #isSkillReady()}.</p>
  */
 public class BossEnemy extends Enemy implements SkillUser {
 

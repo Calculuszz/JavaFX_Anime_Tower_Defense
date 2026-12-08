@@ -379,52 +379,92 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
         this.buffMultiplier = buffMultiplier;
     }
 
-    /** @return the current target mode */
+    /**
+     * Returns the current target mode.
+     *
+     * @return the current target mode
+     */
     public TargetMode getTargetMode() {
         return targetMode;
     }
 
-    /** @return the damage multiplier from buffs */
+    /**
+     * Returns the damage multiplier from buffs.
+     *
+     * @return the damage multiplier from buffs
+     */
     public double getBuffMultiplier() {
         return buffMultiplier;
     }
 
-    /** @return money to place this unit */
+    /**
+     * Returns the money required to place this unit.
+     *
+     * @return money to place this unit
+     */
     public int getCost() {
         return cost;
     }
 
-    /** @return damage per hit at the current level */
+    /**
+     * Returns the damage per hit at the current level.
+     *
+     * @return damage per hit at the current level
+     */
     public int getDamage() {
         return damage;
     }
 
-    /** @return attack range in pixels at the current level */
+    /**
+     * Returns the attack range in pixels at the current level.
+     *
+     * @return attack range in pixels at the current level
+     */
     public double getRange() {
         return range;
     }
 
-    /** @return seconds between attacks */
+    /**
+     * Returns the seconds between attacks.
+     *
+     * @return seconds between attacks
+     */
     public double getCooldown() {
         return cooldown;
     }
 
-    /** @return the current level, from 1 to {@value #MAX_LEVEL} */
+    /**
+     * Returns the current upgrade level.
+     *
+     * @return the current level, from 1 to {@value #MAX_LEVEL}
+     */
     public int getLevel() {
         return level;
     }
 
-    /** @return the unit type, or {@code null} for a unit built without one (tests) */
+    /**
+     * Returns the unit type, if built from one.
+     *
+     * @return the unit type, or {@code null} for a unit built without one (tests)
+     */
     public UnitType getType() {
         return type;
     }
 
-    /** @return the gacha rarity */
+    /**
+     * Returns the gacha rarity.
+     *
+     * @return the gacha rarity
+     */
     public Rarity getRarity() {
         return rarity;
     }
 
-    /** @return all money spent on this unit: price plus upgrades */
+    /**
+     * Returns all money spent on this unit (placement plus upgrades).
+     *
+     * @return all money spent on this unit: price plus upgrades
+     */
     public int getTotalSpent() {
         return totalSpent;
     }

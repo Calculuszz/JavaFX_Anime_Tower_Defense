@@ -22,6 +22,13 @@ public class Inventory {
     private final Set<UnitType> owned = EnumSet.noneOf(UnitType.class);
 
     /**
+     * Creates an empty inventory.
+     */
+    public Inventory() {
+        // Starts empty.
+    }
+
+    /**
      * Creates an inventory holding the starter pack (4 Common units).
      *
      * @return a new inventory

@@ -86,12 +86,20 @@ public class Projectile extends Entity {
         return finished;
     }
 
-    /** @return the enemy this projectile flies towards */
+    /**
+     * Returns the enemy this projectile flies towards.
+     *
+     * @return the enemy this projectile flies towards
+     */
     public Enemy getTarget() {
         return target;
     }
 
-    /** @return {@code true} if this projectile ignores armor */
+    /**
+     * Returns whether this projectile ignores armor.
+     *
+     * @return {@code true} if this projectile ignores armor
+     */
     public boolean ignoresArmor() {
         return ignoresArmor;
     }

@@ -28,6 +28,7 @@ public class SceneManager {
     private final Scene scene;
     private final Map<SceneId, Function<SceneManager, BaseScene>> factories = new EnumMap<>(SceneId.class);
     private final Map<SceneId, BaseScene> screens = new EnumMap<>(SceneId.class);
+    private AppContext context;
     private BaseScene current;
     private SceneId currentId;
 
@@ -111,5 +112,23 @@ public class SceneManager {
      */
     public Stage getStage() {
         return stage;
+    }
+
+    /**
+     * Attaches the shared application context so every screen can access profile and audio.
+     *
+     * @param context the shared app context
+     */
+    public void setContext(AppContext context) {
+        this.context = context;
+    }
+
+    /**
+     * Returns the shared application context, or {@code null} if none was set.
+     *
+     * @return the app context
+     */
+    public AppContext getContext() {
+        return context;
     }
 }

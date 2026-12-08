@@ -1,11 +1,19 @@
 package animetd.gui;
 
 /**
- * Identifies every screen that {@link SceneManager} can show.
+ * Identifiers for every screen managed by {@link SceneManager}.
  */
 public enum SceneId {
-    /** The title screen. */
+    /** Title screen with Play, Summon, Team, Settings and Exit. */
     MAIN_MENU,
-    /** Developer screen that checks images, sounds and the fake game data. */
+    /** Stage selection screen showing the 3 stages and their progress. */
+    STAGE_SELECT,
+    /** Gacha summon screen with x1 / x10 pulls and reveal animations. */
+    SUMMON,
+    /** Team and unit inventory management screen. */
+    TEAM,
+    /** Active tower defense gameplay screen. */
+    GAME,
+    /** Phase 0 verification screen used by the {@code --smoke-test} check. */
     RESOURCE_TEST
 }

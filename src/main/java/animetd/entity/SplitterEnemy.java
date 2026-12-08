@@ -7,13 +7,13 @@ import animetd.logic.Path;
  * An enemy that splits into {@value #CHILDREN_PER_SPLIT} faster, smaller enemies on
  * death, up to {@value #MAX_GENERATION} generations of children (7 enemies total).
  *
- * <p>Example numbers for the full chain:
+ * <p>Example numbers for the full chain:</p>
  * <ul>
  *   <li>Generation 0: 100 HP, speed 55, reward 10</li>
  *   <li>Generation 1 (×2): 35 HP, speed 100, reward 4</li>
  *   <li>Generation 2 (×4): 12 HP, speed 100, reward 1 (does not split further)</li>
  * </ul>
- * Total reward for killing all 7 enemies: 10 + 2×4 + 4×1 = 22.</p>
+ * <p>Total reward for killing all 7 enemies: 10 + 2×4 + 4×1 = 22.</p>
  */
 public class SplitterEnemy extends Enemy {
 
