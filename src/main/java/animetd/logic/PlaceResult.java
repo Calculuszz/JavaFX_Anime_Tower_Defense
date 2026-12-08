@@ -15,5 +15,7 @@ public enum PlaceResult {
     /** The tile is road or outside the map. */
     NOT_BUILDABLE,
     /** Another unit already stands on the tile. */
-    OCCUPIED
+    OCCUPIED,
+    /** The unit type is not in the team brought into this stage. */
+    NOT_IN_TEAM
 }

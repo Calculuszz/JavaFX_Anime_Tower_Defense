@@ -1,6 +1,7 @@
 package animetd.logic;
 
 import animetd.data.StageData;
+import animetd.data.Team;
 import animetd.entity.Enemy;
 import animetd.entity.Projectile;
 import animetd.entity.Renderable;
@@ -41,6 +42,7 @@ public class GameState implements GameStateView {
     private final Economy economy;
     private final GridMap grid;
     private final WaveManager waveManager;
+    private final Team team;
     private final List<Unit> units = new ArrayList<>();
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
@@ -65,9 +67,24 @@ public class GameState implements GameStateView {
      * @throws IllegalArgumentException if {@code stage} is null or has wrong values
      */
     public GameState(StageData stage) {
+        this(stage, new Team());
+    }
+
+    /**
+     * Creates a stage played with a team: only the team's 4 unit types can be placed.
+     *
+     * @param stage the stage to play
+     * @param team  the team brought in, usually {@code profile.getTeam()}
+     * @throws IllegalArgumentException if {@code stage} or {@code team} is null
+     */
+    public GameState(StageData stage, Team team) {
         if (stage == null) {
             throw new IllegalArgumentException("stage must not be null");
         }
+        if (team == null) {
+            throw new IllegalArgumentException("team must not be null");
+        }
+        this.team = team.copy();
         List<Path> roads = new ArrayList<>();
         for (double[][] points : stage.paths()) {
             roads.add(new Path(points));
@@ -229,6 +246,9 @@ public class GameState implements GameStateView {
         if (type == null) {
             throw new IllegalArgumentException("type must not be null");
         }
+        if (!team.contains(type)) {
+            return PlaceResult.NOT_IN_TEAM;
+        }
         if (!grid.isInside(col, row) || grid.isRoad(col, row)) {
             return PlaceResult.NOT_BUILDABLE;
         }
@@ -388,6 +408,15 @@ public class GameState implements GameStateView {
      */
     public Path getPath() {
         return paths.get(0);
+    }
+
+    /**
+     * Returns the unit types that can be placed in this stage, for the GUI's buttons.
+     *
+     * @return the team's 4 types in line order
+     */
+    public List<UnitType> getTeamTypes() {
+        return team.getTypes();
     }
 
     /**

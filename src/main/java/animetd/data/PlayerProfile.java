@@ -1,5 +1,7 @@
 package animetd.data;
 
+import animetd.entity.UnitLine;
+import animetd.entity.UnitType;
 import animetd.util.Constants;
 
 import java.util.ArrayList;
@@ -11,8 +13,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the player keeps between stages: gems, which stages are cleared, and the best
- * stars of each stage.
+ * What the player keeps between stages: gems, free gacha pulls, owned units, the team,
+ * which stages are cleared, and the best stars of each stage.
  *
  * <p>Rules:</p>
  * <ul>
@@ -20,6 +22,8 @@ import java.util.Set;
  *   <li>The first clear pays the stage's full gem reward; a replay pays 20% of it.</li>
  *   <li>Stars come from the base HP left: 20 = 3 stars, 17 to 19 = 2, any other win = 1.
  *       The best stars of a stage never go down.</li>
+ *   <li>A new player owns the 4 Common units (starter pack), has them as the team, and
+ *       has {@value #STARTING_FREE_PULLS} free gacha pulls.</li>
  * </ul>
  *
  * <pre>
@@ -37,13 +41,19 @@ public class PlayerProfile implements Saveable {
 
     /** Part of the gem reward paid when a stage is cleared again. */
     public static final double REPLAY_REWARD_RATE = 0.2;
+    /** Free gacha pulls a new player gets. */
+    public static final int STARTING_FREE_PULLS = 3;
 
     private int gems;
+    private int freePulls = STARTING_FREE_PULLS;
+    private final Inventory inventory = Inventory.starter();
+    private final Team team = new Team();
     private final Set<StageId> cleared = EnumSet.noneOf(StageId.class);
     private final Map<StageId, Integer> bestStars = new EnumMap<>(StageId.class);
 
     /**
-     * Creates a new player: no gems, nothing cleared, only stage 1 open.
+     * Creates a new player: no gems, 3 free pulls, the starter pack as units and team,
+     * nothing cleared, only stage 1 open.
      */
     public PlayerProfile() {
         // Fields already start empty.
@@ -115,6 +125,88 @@ public class PlayerProfile implements Saveable {
     }
 
     /**
+     * Takes gems, for the gacha. Package-private: only classes of this package (such as
+     * {@link GachaPool}) may spend gems, so the GUI cannot change them by mistake.
+     *
+     * @param amount gems to take, {@code 0} or greater
+     * @throws IllegalArgumentException if {@code amount} is negative
+     * @throws IllegalStateException    if the player does not have that many gems
+     */
+    void spendGems(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("amount must not be negative: " + amount);
+        }
+        if (amount > gems) {
+            throw new IllegalStateException("not enough gems: have " + gems + ", need " + amount);
+        }
+        gems -= amount;
+    }
+
+    /**
+     * Adds gems, for example a duplicate refund. Package-private like {@link #spendGems}.
+     *
+     * @param amount gems to add, {@code 0} or greater
+     * @throws IllegalArgumentException if {@code amount} is negative
+     */
+    void addGems(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("amount must not be negative: " + amount);
+        }
+        gems += amount;
+    }
+
+    /**
+     * Uses one free pull.
+     *
+     * @throws IllegalStateException if none is left
+     */
+    void useFreePull() {
+        if (freePulls <= 0) {
+            throw new IllegalStateException("no free pulls left");
+        }
+        freePulls--;
+    }
+
+    /**
+     * Returns the free gacha pulls left.
+     *
+     * @return free pulls, never negative
+     */
+    public int getFreePulls() {
+        return freePulls;
+    }
+
+    /**
+     * Returns the owned units. The gacha adds to it.
+     *
+     * @return the inventory (the real one, not a copy)
+     */
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    /**
+     * Returns the team. Change it with {@link #setTeamMember(UnitLine, UnitType)}, which
+     * checks the rules.
+     *
+     * @return a copy of the team, safe to give to a {@code GameState}
+     */
+    public Team getTeam() {
+        return team.copy();
+    }
+
+    /**
+     * Puts an owned type into its line's team slot.
+     *
+     * @param slot the slot
+     * @param type the type
+     * @throws IllegalArgumentException if the type is from another line or not owned
+     */
+    public void setTeamMember(UnitLine slot, UnitType type) {
+        team.set(slot, type, inventory);
+    }
+
+    /**
      * Returns the player's gems.
      *
      * @return gems, never negative
@@ -147,7 +239,11 @@ public class PlayerProfile implements Saveable {
 
     /**
      * Returns the profile as plain values:
-     * {@code {"gems": 120, "cleared": ["STAGE_1"], "stars": {"STAGE_1": 3}}}.
+     * <pre>
+     * {"gems": 120, "cleared": ["STAGE_1"], "stars": {"STAGE_1": 3}, "freePulls": 0,
+     *  "inventory": ["SWORDSMAN", ..., "KNIGHT"],
+     *  "team": {"SWORDSMAN": "KNIGHT", "ARCHER": "ARCHER", ...}}
+     * </pre>
      *
      * @return a new map
      */
@@ -165,13 +261,25 @@ public class PlayerProfile implements Saveable {
             stars.put(e.getKey().name(), e.getValue());
         }
         data.put("stars", stars);
+        data.put("freePulls", freePulls);
+        List<String> owned = new ArrayList<>();
+        for (UnitType type : inventory.getOwned()) {
+            owned.add(type.name());
+        }
+        data.put("inventory", owned);
+        Map<String, Object> slots = new LinkedHashMap<>();
+        for (UnitLine line : UnitLine.values()) {
+            slots.put(line.name(), team.get(line).name());
+        }
+        data.put("team", slots);
         return data;
     }
 
     /**
      * Builds a profile back from {@link #toSaveData()}. Numbers may come back as any
      * {@link Number} (a JSON library reads 120 as 120.0), so they are read with
-     * {@code intValue()}.
+     * {@code intValue()}. A save from before the gacha (no {@code "freePulls"},
+     * {@code "inventory"} or {@code "team"}) gets the new-player defaults for them.
      *
      * @param data the saved values
      * @return the profile
@@ -197,6 +305,19 @@ public class PlayerProfile implements Saveable {
                     throw new IllegalArgumentException("stars must be 0 to 3: " + stars);
                 }
                 profile.bestStars.put(StageId.valueOf((String) e.getKey()), stars);
+            }
+            int free = ((Number) data.getOrDefault("freePulls", STARTING_FREE_PULLS)).intValue();
+            if (free < 0) {
+                throw new IllegalArgumentException("freePulls must not be negative: " + free);
+            }
+            profile.freePulls = free;
+            for (Object name : (List<?>) data.getOrDefault("inventory", List.of())) {
+                profile.inventory.add(UnitType.valueOf((String) name));
+            }
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) data.getOrDefault("team", Map.of())).entrySet()) {
+                // set() checks the line and that the type is owned.
+                profile.team.set(UnitLine.valueOf((String) e.getKey()),
+                        UnitType.valueOf((String) e.getValue()), profile.inventory);
             }
         } catch (ClassCastException | NullPointerException e) {
             // valueOf throws IllegalArgumentException itself for an unknown stage name.
