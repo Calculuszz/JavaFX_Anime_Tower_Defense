@@ -35,8 +35,20 @@ public class Archer extends Unit {
      * @param y y of the centre in map pixels
      */
     public Archer(double x, double y) {
-        super(x, y, "unit/archer", COST, DAMAGE, RANGE, COOLDOWN, SKILL_COOLDOWN,
-                Rarity.COMMON, true);
+        this(x, y, UnitType.ARCHER);
+    }
+
+    /**
+     * Creates a unit of one of this line's {@link UnitType}s.
+     *
+     * @param x    x of the centre in map pixels
+     * @param y    y of the centre in map pixels
+     * @param type the type, which must belong to the {@link UnitLine#ARCHER} line
+     * @throws IllegalArgumentException if {@code type} is null or from another line
+     */
+    public Archer(double x, double y, UnitType type) {
+        super(x, y, UnitType.checkLine(type, UnitLine.ARCHER), RANGE, COOLDOWN,
+                SKILL_COOLDOWN, true);
     }
 
     @Override

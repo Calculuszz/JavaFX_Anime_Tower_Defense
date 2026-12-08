@@ -32,8 +32,20 @@ public class Swordsman extends Unit {
      * @param y y of the centre in map pixels
      */
     public Swordsman(double x, double y) {
-        super(x, y, "unit/swordsman", COST, DAMAGE, RANGE, COOLDOWN, SKILL_COOLDOWN,
-                Rarity.COMMON, false);
+        this(x, y, UnitType.SWORDSMAN);
+    }
+
+    /**
+     * Creates a unit of one of this line's {@link UnitType}s.
+     *
+     * @param x    x of the centre in map pixels
+     * @param y    y of the centre in map pixels
+     * @param type the type, which must belong to the {@link UnitLine#SWORDSMAN} line
+     * @throws IllegalArgumentException if {@code type} is null or from another line
+     */
+    public Swordsman(double x, double y, UnitType type) {
+        super(x, y, UnitType.checkLine(type, UnitLine.SWORDSMAN), RANGE, COOLDOWN,
+                SKILL_COOLDOWN, false);
     }
 
     @Override
