@@ -60,6 +60,20 @@ class StageLoaderTest {
             assertFalse(stage.waves().get(w).groups().stream()
                     .anyMatch(g -> g.type() == EnemyType.BOSS), "no boss before wave 10");
         }
+        assertTrue(hasEnemyType(stage, EnemyType.SHIELD), "stage1 should contain SHIELD");
+        assertTrue(hasEnemyType(stage, EnemyType.HEALER), "stage1 should contain HEALER");
+        assertTrue(hasEnemyType(stage, EnemyType.SPLITTER), "stage1 should contain SPLITTER");
+    }
+
+    private static boolean hasEnemyType(StageData stage, EnemyType type) {
+        for (var wave : stage.waves()) {
+            for (SpawnGroup group : wave.groups()) {
+                if (group.type() == type) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Test

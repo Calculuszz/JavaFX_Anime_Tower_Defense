@@ -1,6 +1,7 @@
 package animetd.entity;
 
 import animetd.entity.effect.StatusEffect;
+import animetd.logic.GameState;
 import animetd.logic.Path;
 
 import java.util.ArrayList;
@@ -156,6 +157,44 @@ public abstract class Enemy extends Entity implements Damageable {
     @Override
     public boolean isDead() {
         return hp == 0;
+    }
+
+    /**
+     * Gives HP back, for example from a {@link HealerEnemy}. HP never goes above
+     * {@link #getMaxHp()}, and a dead enemy cannot be healed.
+     *
+     * @param amount HP to add, {@code 0} or greater
+     * @throws IllegalArgumentException if {@code amount} is negative
+     */
+    public void heal(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("heal must not be negative: " + amount);
+        }
+        if (isDead()) {
+            return;
+        }
+        hp = Math.min(maxHp, hp + amount);
+    }
+
+    /**
+     * Returns whether healers may heal this enemy. {@link BossEnemy} says no, so its 2000
+     * HP cannot be topped up.
+     *
+     * @return {@code true} by default
+     */
+    public boolean canBeHealed() {
+        return true;
+    }
+
+    /**
+     * Hook called once by {@code GameState} right after this enemy is killed (not when it
+     * reaches the base). Does nothing by default; {@link SplitterEnemy} overrides it to
+     * split. It is public only because {@code GameState} is in another package.
+     *
+     * @param state the running stage, for example to spawn new enemies
+     */
+    public void onDeath(GameState state) {
+        // Most enemies do nothing special when they die.
     }
 
     /**

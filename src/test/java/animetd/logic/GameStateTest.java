@@ -1,6 +1,10 @@
 package animetd.logic;
 
 import animetd.entity.NormalEnemy;
+import animetd.entity.Swordsman;
+import animetd.entity.TargetMode;
+import animetd.entity.Unit;
+import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -64,5 +68,46 @@ class GameStateTest {
         state.addMoney(25);
         assertEquals(75, state.getMoney());
         assertThrows(IllegalArgumentException.class, () -> state.addMoney(-1));
+    }
+
+    @Test
+    @DisplayName("cycleTargetMode cycles FIRST -> STRONGEST -> CLOSEST -> FIRST; null or foreign unit throws")
+    void cycleTargetMode() {
+        GameState state = new GameState();
+        state.addMoney(200);
+        assertEquals(PlaceResult.OK, state.placeUnit(UnitType.SWORDSMAN, 0, 0));
+        Unit unit = state.getUnitAt(0, 0);
+
+        assertEquals(TargetMode.FIRST, unit.getTargetMode());
+        assertEquals(TargetMode.STRONGEST, state.cycleTargetMode(unit));
+        assertEquals(TargetMode.CLOSEST, state.cycleTargetMode(unit));
+        assertEquals(TargetMode.FIRST, state.cycleTargetMode(unit));
+
+        assertThrows(IllegalArgumentException.class, () -> state.cycleTargetMode(null));
+        Unit foreign = new Swordsman(0, 0);
+        assertThrows(IllegalArgumentException.class, () -> state.cycleTargetMode(foreign));
+    }
+
+    @Test
+    @DisplayName("toggleSpeed switches 1.0 <-> 2.0 and doubles enemy movement per frame")
+    void toggleSpeed() {
+        GameState normal = new GameState();
+        NormalEnemy e1 = new NormalEnemy(normal.getPath());
+        normal.spawnEnemy(e1);
+        normal.update(0.5);
+        normal.update(0.5);
+
+        GameState fast = new GameState();
+        assertEquals(1.0, fast.getSpeed());
+        fast.toggleSpeed();
+        assertEquals(2.0, fast.getSpeed());
+        NormalEnemy e2 = new NormalEnemy(fast.getPath());
+        fast.spawnEnemy(e2);
+        fast.update(0.5);
+
+        assertEquals(e1.getDistanceTravelled(), e2.getDistanceTravelled(), 1e-9);
+
+        fast.toggleSpeed();
+        assertEquals(1.0, fast.getSpeed());
     }
 }

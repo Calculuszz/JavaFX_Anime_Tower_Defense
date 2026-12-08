@@ -22,6 +22,9 @@ class EnemyTypeTest {
         assertInstanceOf(TankEnemy.class, EnemyType.TANK.create(path));
         assertInstanceOf(FlyingEnemy.class, EnemyType.FLYING.create(path));
         assertInstanceOf(BossEnemy.class, EnemyType.BOSS.create(path));
+        assertInstanceOf(ShieldEnemy.class, EnemyType.SHIELD.create(path));
+        assertInstanceOf(HealerEnemy.class, EnemyType.HEALER.create(path));
+        assertInstanceOf(SplitterEnemy.class, EnemyType.SPLITTER.create(path));
         for (EnemyType type : EnemyType.values()) {
             Enemy e = type.create(path);
             assertEquals(10, e.getX(), type.name());
