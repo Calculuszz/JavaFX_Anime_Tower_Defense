@@ -1,23 +1,28 @@
 package animetd;
 
+import animetd.gui.AppContext;
 import animetd.gui.BaseScene;
+import animetd.gui.GameScene;
 import animetd.gui.MainMenuScene;
 import animetd.gui.ResourceTestScene;
 import animetd.gui.SceneId;
 import animetd.gui.SceneManager;
+import animetd.gui.StageSelectScene;
+import animetd.gui.SummonScene;
+import animetd.gui.TeamScene;
 import animetd.util.ResourceLoader;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.animation.PauseTransition;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * JavaFX entry point. Opens the game window and shows the main menu.
+ * JavaFX entry point. Opens the 1280x720 game window, loads saved player progress and
+ * audio settings, registers all screens, and shows the main menu.
  *
- * <p>Passing {@code --smoke-test} opens the window, checks that the test resources
- * load from the jar, prints the result and closes after three seconds. It is used to
- * check a freshly built jar from a new folder.</p>
+ * <p>Passing {@code --smoke-test} opens the window, verifies that packaged resources load
+ * from the jar, prints the result and closes after three seconds.</p>
  */
 public class Main extends Application {
 
@@ -29,6 +34,8 @@ public class Main extends Application {
 
     private static final double SMOKE_TEST_SECONDS = 3;
 
+    private AppContext appContext;
+
     /**
      * Creates the application. Called by JavaFX through {@link Launcher}.
      */
@@ -38,16 +45,32 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        appContext = new AppContext();
         SceneManager sceneManager = new SceneManager(stage);
+        sceneManager.setContext(appContext);
+
         sceneManager.register(SceneId.MAIN_MENU, MainMenuScene::new);
+        sceneManager.register(SceneId.STAGE_SELECT, StageSelectScene::new);
+        sceneManager.register(SceneId.SUMMON, SummonScene::new);
+        sceneManager.register(SceneId.TEAM, TeamScene::new);
+        sceneManager.register(SceneId.GAME, GameScene::new);
         sceneManager.register(SceneId.RESOURCE_TEST, ResourceTestScene::new);
 
         stage.setTitle(WINDOW_TITLE);
+        stage.setOnCloseRequest(event -> appContext.getSoundManager().stopBgm());
         sceneManager.switchTo(SceneId.MAIN_MENU);
         stage.show();
+        stage.toFront();
 
         if (getParameters().getRaw().contains(SMOKE_TEST_FLAG)) {
             runSmokeTest(sceneManager);
+        }
+    }
+
+    @Override
+    public void stop() {
+        if (appContext != null) {
+            appContext.getSoundManager().stopBgm();
         }
     }
 

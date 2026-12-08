@@ -1,5 +1,7 @@
 package animetd.gui;
 
+import animetd.entity.Rarity;
+import animetd.sound.SoundManager;
 import animetd.util.ResourceLoader;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
@@ -11,14 +13,15 @@ import javafx.scene.layout.StackPane;
  * screens such as styled buttons with a click sound and a background image.
  *
  * <p>Subclasses override {@link #build()} to create their nodes once, and may override
- * {@link #onEnter()} and {@link #onExit()} to start and stop timers or music.</p>
+ * {@link #onEnter()} and {@link #onExit()} to start and stop timers, refresh data, or
+ * switch music.</p>
  */
 public abstract class BaseScene {
 
     /** Sound played by buttons created with {@link #createButton(String, Runnable)}. */
     public static final String CLICK_SOUND = "sounds/ui_click.wav";
 
-    /** Volume of the button click sound. */
+    /** Default volume used when no {@link SoundManager} is attached. */
     public static final double CLICK_VOLUME = 0.6;
 
     private final SceneManager sceneManager;
@@ -86,7 +89,28 @@ public abstract class BaseScene {
     }
 
     /**
-     * Creates a menu button that plays the click sound and then runs the action.
+     * Returns the shared application context attached to the scene manager, if any.
+     *
+     * @return the app context, or {@code null} in standalone tests
+     */
+    protected AppContext getContext() {
+        return sceneManager.getContext();
+    }
+
+    /**
+     * Plays a UI click sound respecting the current SFX volume setting.
+     */
+    protected void playClickSound() {
+        AppContext ctx = getContext();
+        if (ctx != null) {
+            ctx.getSoundManager().playSfx(SoundManager.Sfx.CLICK);
+        } else {
+            ResourceLoader.playSound(CLICK_SOUND, CLICK_VOLUME);
+        }
+    }
+
+    /**
+     * Creates a primary menu button that plays the click sound and then runs the action.
      *
      * @param text   the button label
      * @param action what to do when the button is pressed
@@ -96,7 +120,24 @@ public abstract class BaseScene {
         Button button = new Button(text);
         button.getStyleClass().add("menu-button");
         button.setOnAction(event -> {
-            ResourceLoader.playSound(CLICK_SOUND, CLICK_VOLUME);
+            playClickSound();
+            action.run();
+        });
+        return button;
+    }
+
+    /**
+     * Creates a compact action button styled for headers, cards, or overlays.
+     *
+     * @param text   the button label
+     * @param action what to do when the button is pressed
+     * @return the new button
+     */
+    protected Button createActionButton(String text, Runnable action) {
+        Button button = new Button(text);
+        button.getStyleClass().add("action-button");
+        button.setOnAction(event -> {
+            playClickSound();
             action.run();
         });
         return button;
@@ -112,5 +153,20 @@ public abstract class BaseScene {
         background.setFitWidth(SceneManager.WINDOW_WIDTH);
         background.setFitHeight(SceneManager.WINDOW_HEIGHT);
         root.getChildren().add(0, background);
+    }
+
+    /**
+     * Returns the accent hex color associated with a gacha rarity.
+     *
+     * @param rarity the unit rarity
+     * @return CSS hex color string
+     */
+    public static String rarityColorHex(Rarity rarity) {
+        return switch (rarity) {
+            case COMMON -> "#9fb0c8";
+            case RARE -> "#49b6ff";
+            case LEGENDARY -> "#ffbe3b";
+            case MYTHIC -> "#e45cff";
+        };
     }
 }

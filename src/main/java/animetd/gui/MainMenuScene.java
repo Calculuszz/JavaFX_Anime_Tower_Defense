@@ -1,21 +1,27 @@
 package animetd.gui;
 
+import animetd.data.PlayerProfile;
+import animetd.sound.SoundManager;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /**
- * Placeholder title screen. In phase 4 it gets the real menu (stage select, summon,
- * team, settings); for now it proves that screens can be switched.
+ * Main menu screen with navigation to Play (Stage Select), Summon, Team, Settings, and Exit.
  */
 public class MainMenuScene extends BaseScene {
 
-    /** Title shown at the top of the screen. */
-    public static final String GAME_TITLE = "Anime Tower Defense";
+    /** Background image shown behind the menu. */
+    public static final String BACKGROUND = "images/menu_background.png";
+
+    private Label statusBadge;
+    private SettingsPane settingsPane;
 
     /**
-     * Creates the title screen.
+     * Creates the main menu screen.
      *
      * @param sceneManager the manager that shows this screen
      */
@@ -25,16 +31,79 @@ public class MainMenuScene extends BaseScene {
 
     @Override
     protected void build() {
-        setBackgroundImage("images/menu_background.png");
+        setBackgroundImage(BACKGROUND);
 
-        Label title = new Label(GAME_TITLE);
+        Label title = new Label("ANIME TOWER DEFENSE");
         title.getStyleClass().add("title-label");
 
-        VBox menu = new VBox(16,
-                title,
-                createButton("Resource test", () -> getSceneManager().switchTo(SceneId.RESOURCE_TEST)),
-                createButton("Quit", Platform::exit));
-        menu.setAlignment(Pos.CENTER);
-        getRoot().getChildren().add(menu);
+        Label subtitle = new Label("Summon Heroes  •  Defend the Realm  •  Conquer the Demon Gate");
+        subtitle.getStyleClass().add("subtitle-label");
+
+        statusBadge = new Label();
+        statusBadge.getStyleClass().add("badge-pill");
+
+        VBox buttons = new VBox(12,
+                createButton("Play", () -> getSceneManager().switchTo(SceneId.STAGE_SELECT)),
+                createButton("Summon", () -> getSceneManager().switchTo(SceneId.SUMMON)),
+                createButton("Team", () -> getSceneManager().switchTo(SceneId.TEAM)),
+                createButton("Settings", this::openSettings),
+                createButton("Exit", () -> {
+                    AppContext ctx = getContext();
+                    if (ctx != null) {
+                        ctx.getSoundManager().stopBgm();
+                    }
+                    Platform.exit();
+                })
+        );
+        buttons.setAlignment(Pos.CENTER);
+
+        VBox layout = new VBox(18, title, subtitle, statusBadge, buttons);
+        layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(20));
+
+        getRoot().getChildren().add(layout);
+
+        AppContext ctx = getContext();
+        if (ctx != null) {
+            settingsPane = new SettingsPane(ctx, this::closeSettings, this::refreshBadge);
+            settingsPane.setVisible(false);
+            getRoot().getChildren().add(settingsPane);
+        }
+    }
+
+    @Override
+    public void onEnter() {
+        refreshBadge();
+        AppContext ctx = getContext();
+        if (ctx != null) {
+            ctx.getSoundManager().playBgm(SoundManager.BgmTrack.MENU);
+        }
+    }
+
+    private void refreshBadge() {
+        AppContext ctx = getContext();
+        if (ctx == null || statusBadge == null) {
+            return;
+        }
+        PlayerProfile profile = ctx.getProfile();
+        String freeText = profile.getFreePulls() > 0
+                ? "   |   Free Pulls: " + profile.getFreePulls()
+                : "";
+        statusBadge.setText("Gems: " + profile.getGems()
+                + freeText
+                + "   |   Units: " + profile.getInventory().getOwned().size() + "/16");
+    }
+
+    private void openSettings() {
+        if (settingsPane != null) {
+            settingsPane.refresh();
+            settingsPane.setVisible(true);
+        }
+    }
+
+    private void closeSettings() {
+        if (settingsPane != null) {
+            settingsPane.setVisible(false);
+        }
     }
 }
