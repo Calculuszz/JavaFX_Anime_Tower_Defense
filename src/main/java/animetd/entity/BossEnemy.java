@@ -94,11 +94,7 @@ public class BossEnemy extends Enemy implements SkillUser {
         return SKILL_COOLDOWN;
     }
 
-    /**
-     * Returns whether the summon can be used now.
-     *
-     * @return {@code true} when the cooldown has finished
-     */
+    @Override
     public boolean isSkillReady() {
         return skillTimer <= 0;
     }

@@ -55,4 +55,15 @@ public class Support extends Unit {
     protected void performSkill(List<Enemy> inRange, GameState state) {
         state.addMoney(SKILL_MONEY);
     }
+
+    /**
+     * Golden Blessing gives money, so it does not need an enemy in range. It is still only
+     * used while enemies are on the map, so the bonus comes during waves.
+     *
+     * @return {@code false}
+     */
+    @Override
+    protected boolean skillNeedsTargetInRange() {
+        return false;
+    }
 }

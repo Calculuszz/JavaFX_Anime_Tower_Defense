@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GameStateTest {
 
     @Test
-    @DisplayName("A new stage starts RUNNING with full base HP, no money and wave 1")
+    @DisplayName("The empty stage starts RUNNING with full base HP, no money, wave 1 of 0")
     void startsRunning() {
         GameStateView state = new GameState();
         assertEquals(GameStatus.RUNNING, state.getStatus());
@@ -24,7 +24,7 @@ class GameStateTest {
         assertEquals(Constants.MAX_BASE_HP, state.getBaseHp());
         assertEquals(Constants.MAX_BASE_HP, state.getMaxBaseHp());
         assertEquals(1, state.getCurrentWave());
-        assertEquals(Constants.WAVES_PER_STAGE, state.getTotalWaves());
+        assertEquals(0, state.getTotalWaves());   // new GameState() is the empty stage (step 3)
     }
 
     @Test

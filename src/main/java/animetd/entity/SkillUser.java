@@ -28,4 +28,12 @@ public interface SkillUser {
      * @return cooldown in seconds, greater than {@code 0}
      */
     double getSkillCooldown();
+
+    /**
+     * Returns whether the skill can be used now. The game loop asks every skill user
+     * this question each frame, without checking which class it is (polymorphism).
+     *
+     * @return {@code true} when the skill cooldown has finished
+     */
+    boolean isSkillReady();
 }
