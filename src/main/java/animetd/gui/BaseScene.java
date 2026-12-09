@@ -1,11 +1,17 @@
 package animetd.gui;
 
 import animetd.entity.Rarity;
+import animetd.entity.UnitType;
 import animetd.sound.SoundManager;
 import animetd.util.ResourceLoader;
+import javafx.animation.ScaleTransition;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
 
 /**
  * Parent class of every screen. It owns the root node of the screen, gives access to
@@ -110,6 +116,25 @@ public abstract class BaseScene {
     }
 
     /**
+     * Attaches snappy tactile hover and press-bounce animations to any button or card.
+     *
+     * @param node the interactive node
+     */
+    public static void attachButtonJuice(Node node) {
+        node.setOnMouseEntered(e -> animateScale(node, 1.04, 110));
+        node.setOnMouseExited(e -> animateScale(node, 1.0, 110));
+        node.setOnMousePressed(e -> animateScale(node, 0.94, 70));
+        node.setOnMouseReleased(e -> animateScale(node, node.isHover() ? 1.04 : 1.0, 100));
+    }
+
+    private static void animateScale(Node node, double target, double millis) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(millis), node);
+        st.setToX(target);
+        st.setToY(target);
+        st.play();
+    }
+
+    /**
      * Creates a primary menu button that plays the click sound and then runs the action.
      *
      * @param text   the button label
@@ -119,6 +144,7 @@ public abstract class BaseScene {
     protected Button createButton(String text, Runnable action) {
         Button button = new Button(text);
         button.getStyleClass().add("menu-button");
+        attachButtonJuice(button);
         button.setOnAction(event -> {
             playClickSound();
             action.run();
@@ -136,6 +162,7 @@ public abstract class BaseScene {
     protected Button createActionButton(String text, Runnable action) {
         Button button = new Button(text);
         button.getStyleClass().add("action-button");
+        attachButtonJuice(button);
         button.setOnAction(event -> {
             playClickSound();
             action.run();
@@ -153,6 +180,40 @@ public abstract class BaseScene {
         background.setFitWidth(SceneManager.WINDOW_WIDTH);
         background.setFitHeight(SceneManager.WINDOW_HEIGHT);
         root.getChildren().add(0, background);
+    }
+
+    /**
+     * Loads a unit's high-resolution portrait if available, falling back to its sprite.
+     *
+     * @param type the unit type
+     * @return the portrait or sprite image
+     */
+    protected static Image getUnitCardImage(UnitType type) {
+        String portrait = "images/portrait/" + type.name().toLowerCase() + ".png";
+        if (ResourceLoader.exists(portrait)) {
+            return ResourceLoader.getImage(portrait);
+        }
+        return ResourceLoader.getImage(ResourceLoader.spritePath(type.getSpriteKey()));
+    }
+
+    /**
+     * Creates a rounded-corner {@link ImageView} displaying a unit's portrait or sprite.
+     *
+     * @param type   the unit type
+     * @param size   width and height in pixels
+     * @param radius corner radius in pixels
+     * @return the configured image view
+     */
+    protected static ImageView createUnitAvatar(UnitType type, double size, double radius) {
+        ImageView view = new ImageView(getUnitCardImage(type));
+        view.setFitWidth(size);
+        view.setFitHeight(size);
+        view.setPreserveRatio(true);
+        Rectangle clip = new Rectangle(size, size);
+        clip.setArcWidth(radius * 2);
+        clip.setArcHeight(radius * 2);
+        view.setClip(clip);
+        return view;
     }
 
     /**

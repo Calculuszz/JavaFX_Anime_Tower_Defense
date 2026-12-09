@@ -27,7 +27,7 @@ import java.util.List;
 public abstract class Enemy extends Entity implements Damageable {
 
     private final Path path;
-    private final int maxHp;
+    private int maxHp;
     private final double baseSpeed;
     private final int armor;
     private final int reward;
@@ -144,6 +144,25 @@ public abstract class Enemy extends Entity implements Damageable {
             }
         }
         return false;
+    }
+
+    /**
+     * Scales this enemy's maximum and current HP for deep Infinite Mode waves.
+     *
+     * @param multiplier HP multiplier, must be greater than {@code 0}
+     * @throws IllegalArgumentException if {@code multiplier <= 0}
+     */
+    public void scaleHp(double multiplier) {
+        if (multiplier <= 0 || Double.isNaN(multiplier)) {
+            throw new IllegalArgumentException("multiplier must be positive: " + multiplier);
+        }
+        if (Math.abs(multiplier - 1.0) < 1e-6) {
+            return;
+        }
+        int newMax = Math.max(1, (int) Math.round(maxHp * multiplier));
+        double ratio = (double) hp / maxHp;
+        this.maxHp = newMax;
+        this.hp = Math.max(1, (int) Math.round(newMax * ratio));
     }
 
     @Override

@@ -37,12 +37,13 @@ public class GameSettings implements Saveable {
 
     private double bgmVolume;
     private double sfxVolume;
+    private boolean fullscreen;
 
     /**
-     * Creates settings with the default BGM and SFX volumes.
+     * Creates settings with the default BGM and SFX volumes (windowed mode).
      */
     public GameSettings() {
-        this(DEFAULT_BGM_VOLUME, DEFAULT_SFX_VOLUME);
+        this(DEFAULT_BGM_VOLUME, DEFAULT_SFX_VOLUME, false);
     }
 
     /**
@@ -52,8 +53,20 @@ public class GameSettings implements Saveable {
      * @param sfxVolume sound effect volume
      */
     public GameSettings(double bgmVolume, double sfxVolume) {
+        this(bgmVolume, sfxVolume, false);
+    }
+
+    /**
+     * Creates settings with the given volumes and display mode.
+     *
+     * @param bgmVolume  background music volume
+     * @param sfxVolume  sound effect volume
+     * @param fullscreen {@code true} to start in fullscreen mode
+     */
+    public GameSettings(double bgmVolume, double sfxVolume, boolean fullscreen) {
         this.bgmVolume = clamp(bgmVolume);
         this.sfxVolume = clamp(sfxVolume);
+        this.fullscreen = fullscreen;
     }
 
     /**
@@ -101,11 +114,30 @@ public class GameSettings implements Saveable {
         this.sfxVolume = clamp(sfxVolume);
     }
 
+    /**
+     * Returns whether fullscreen mode is enabled.
+     *
+     * @return {@code true} for fullscreen, {@code false} for 1280x720 windowed
+     */
+    public boolean isFullscreen() {
+        return fullscreen;
+    }
+
+    /**
+     * Sets whether fullscreen mode is enabled.
+     *
+     * @param fullscreen {@code true} for fullscreen
+     */
+    public void setFullscreen(boolean fullscreen) {
+        this.fullscreen = fullscreen;
+    }
+
     @Override
     public Map<String, Object> toSaveData() {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("bgmVolume", bgmVolume);
         data.put("sfxVolume", sfxVolume);
+        data.put("fullscreen", fullscreen);
         return data;
     }
 
@@ -123,10 +155,12 @@ public class GameSettings implements Saveable {
         try {
             double bgm = ((Number) data.getOrDefault("bgmVolume", DEFAULT_BGM_VOLUME)).doubleValue();
             double sfx = ((Number) data.getOrDefault("sfxVolume", DEFAULT_SFX_VOLUME)).doubleValue();
+            Object fsObj = data.getOrDefault("fullscreen", Boolean.FALSE);
+            boolean fs = fsObj instanceof Boolean b && b;
             if (Double.isNaN(bgm) || Double.isNaN(sfx)) {
                 throw new IllegalArgumentException("volume must not be NaN");
             }
-            return new GameSettings(bgm, sfx);
+            return new GameSettings(bgm, sfx, fs);
         } catch (ClassCastException | NullPointerException e) {
             throw new IllegalArgumentException("settings data is broken: " + e.getMessage(), e);
         }

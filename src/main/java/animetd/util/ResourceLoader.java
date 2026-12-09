@@ -75,6 +75,16 @@ public final class ResourceLoader {
     }
 
     /**
+     * Returns the multi-frame sprite sheet path for a sprite key.
+     *
+     * @param spriteKey a key such as {@code "unit/swordsman"}
+     * @return the sheet path relative to the asset root, e.g. {@code "images/sheets/unit/swordsman.png"}
+     */
+    public static String sheetPath(String spriteKey) {
+        return IMAGE_FOLDER + "sheets/" + spriteKey + ".png";
+    }
+
+    /**
      * Checks whether a resource exists on the classpath (inside the jar).
      *
      * @param path a path relative to the asset root

@@ -21,6 +21,7 @@ public class AppContext {
     private final SoundManager soundManager;
     private PlayerProfile profile;
     private StageId selectedStage = StageId.STAGE_1;
+    private boolean infiniteMode;
 
     /**
      * Loads the saved profile and audio settings from disk (falling back to fresh
@@ -87,6 +88,24 @@ public class AppContext {
         if (stage != null) {
             this.selectedStage = stage;
         }
+    }
+
+    /**
+     * Returns whether the next game session should launch in Infinite Mode.
+     *
+     * @return {@code true} for Infinite Mode, {@code false} for Campaign Mode
+     */
+    public boolean isInfiniteMode() {
+        return infiniteMode;
+    }
+
+    /**
+     * Sets whether the next game session launches in Infinite Mode.
+     *
+     * @param infiniteMode {@code true} for Infinite Mode
+     */
+    public void setInfiniteMode(boolean infiniteMode) {
+        this.infiniteMode = infiniteMode;
     }
 
     /**

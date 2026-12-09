@@ -1,0 +1,21 @@
+{
+  "name": "Sky Citadel",
+  "startMoney": 480,
+  "paths": [
+    [[0, 96], [480, 96], [480, 288], [1280, 288]],
+    [[0, 480], [480, 480], [480, 288], [1280, 288]],
+    [[736, 0], [736, 288], [1280, 288]]
+  ],
+  "waves": [
+    { "groups": [ { "type": "NORMAL", "count": 18, "interval": 1.10, "delay": 0.0, "path": 0 } ] },
+    { "groups": [ { "type": "NORMAL", "count": 18, "interval": 1.00, "delay": 0.0, "path": 0 }, { "type": "FAST", "count": 10, "interval": 0.80, "delay": 3.0, "path": 1 } ] },
+    { "groups": [ { "type": "NORMAL", "count": 18, "interval": 0.90, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 8, "interval": 1.40, "delay": 2.0, "path": 1 }, { "type": "FLYING", "count": 9, "interval": 1.10, "delay": 4.0, "path": 2 } ] },
+    { "groups": [ { "type": "TANK", "count": 5, "interval": 2.50, "delay": 0.0, "path": 0 }, { "type": "NORMAL", "count": 12, "interval": 0.90, "delay": 2.0, "path": 1 }, { "type": "SPLITTER", "count": 3, "interval": 2.50, "delay": 4.0, "path": 0 } ] },
+    { "groups": [ { "type": "FAST", "count": 19, "interval": 0.60, "delay": 0.0, "path": 0 }, { "type": "HEALER", "count": 2, "interval": 2.50, "delay": 2.0, "path": 1 }, { "type": "FLYING", "count": 10, "interval": 0.90, "delay": 3.0, "path": 2 } ] },
+    { "groups": [ { "type": "TANK", "count": 6, "interval": 2.20, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 9, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "SPLITTER", "count": 4, "interval": 2.40, "delay": 4.0, "path": 2 } ] },
+    { "groups": [ { "type": "FLYING", "count": 18, "interval": 0.70, "delay": 0.0, "path": 2 }, { "type": "FAST", "count": 13, "interval": 0.55, "delay": 2.0, "path": 0 }, { "type": "HEALER", "count": 2, "interval": 3.00, "delay": 2.0, "path": 1 } ] },
+    { "groups": [ { "type": "TANK", "count": 10, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 10, "interval": 1.00, "delay": 2.0, "path": 1 }, { "type": "SPLITTER", "count": 5, "interval": 2.20, "delay": 4.0, "path": 2 } ] },
+    { "groups": [ { "type": "TANK", "count": 11, "interval": 1.60, "delay": 0.0, "path": 0 }, { "type": "FAST", "count": 20, "interval": 0.45, "delay": 2.0, "path": 1 }, { "type": "HEALER", "count": 3, "interval": 2.80, "delay": 3.0, "path": 2 }, { "type": "SHIELD", "count": 10, "interval": 1.00, "delay": 4.0, "path": 0 } ] },
+    { "groups": [ { "type": "TANK", "count": 10, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 10, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "BOSS", "count": 2, "interval": 4.50, "delay": 4.0, "path": 0 }, { "type": "FLYING", "count": 12, "interval": 0.80, "delay": 3.0, "path": 2 } ] }
+  ]
+}

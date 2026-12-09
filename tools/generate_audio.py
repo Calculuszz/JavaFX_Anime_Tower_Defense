@@ -269,6 +269,49 @@ def generate_sfx(sound_dir):
             samples.append(v)
     write_wav(os.path.join(sound_dir, "defeat.wav"), samples)
 
+    # 11. attack_sword.wav (metallic blade slash)
+    n = int(rate * 0.14)
+    write_wav(os.path.join(sound_dir, "attack_sword.wav"), [
+        (0.50 * math.sin(2 * math.pi * (1450 - 7200 * (i / rate)) * (i / rate))
+         + 0.30 * (rng.random() * 2 - 1)
+         + 0.20 * math.sin(2 * math.pi * 2400 * (i / rate)))
+        * math.exp(-(i / rate) * 26) * 0.52
+        for i in range(n)
+    ])
+
+    # 12. attack_bow.wav (crisp bowstring twang + arrow zip)
+    n = int(rate * 0.13)
+    write_wav(os.path.join(sound_dir, "attack_bow.wav"), [
+        (0.55 * osc_triangle((620 + 1800 * (i / rate)) * (i / rate))
+         + 0.25 * math.sin(2 * math.pi * 1280 * (i / rate))
+         + 0.15 * (rng.random() * 2 - 1))
+        * math.exp(-(i / rate) * 28) * 0.45
+        for i in range(n)
+    ])
+
+    # 13. attack_magic.wav (resonant arcane blast)
+    n = int(rate * 0.20)
+    write_wav(os.path.join(sound_dir, "attack_magic.wav"), [
+        (0.45 * math.sin(2 * math.pi * (380 + 950 * (i / rate)) * (i / rate))
+         + 0.35 * math.sin(2 * math.pi * (760 - 1100 * (i / rate)) * (i / rate))
+         + 0.20 * (rng.random() * 2 - 1))
+        * math.exp(-(i / rate) * 16) * 0.50
+        for i in range(n)
+    ])
+
+    # 14. summon_mythic.wav (grand orchestral chime + heroic arpeggio)
+    notes = [(523.25, 0.12), (659.25, 0.12), (783.99, 0.12), (1046.5, 0.14), (1318.5, 0.55)]
+    samples = []
+    for f, dur in notes:
+        for i in range(int(rate * dur)):
+            t = i / rate
+            env = min(1.0, i / (0.008 * rate)) * math.exp(-t * 3.8)
+            v = (0.50 * math.sin(2 * math.pi * f * t)
+                 + 0.30 * math.sin(2 * math.pi * f * 1.5 * t)
+                 + 0.20 * osc_triangle(f * 2 * t)) * env * 0.58
+            samples.append(v)
+    write_wav(os.path.join(sound_dir, "summon_mythic.wav"), samples)
+
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets"
