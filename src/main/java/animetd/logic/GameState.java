@@ -78,6 +78,19 @@ public class GameState implements GameStateView {
      * @throws IllegalArgumentException if {@code stage} or {@code team} is null
      */
     public GameState(StageData stage, Team team) {
+        this(stage, team, null);
+    }
+
+    /**
+     * Creates a stage in either campaign mode (when {@code infiniteGenerator == null}) or
+     * Infinite Mode (when {@code infiniteGenerator != null}).
+     *
+     * @param stage             the stage map and starting money
+     * @param team              the team brought in
+     * @param infiniteGenerator wave generator for Infinite Mode, or {@code null} for campaign
+     * @throws IllegalArgumentException if {@code stage} or {@code team} is null
+     */
+    public GameState(StageData stage, Team team, InfiniteWaveGenerator infiniteGenerator) {
         if (stage == null) {
             throw new IllegalArgumentException("stage must not be null");
         }
@@ -92,7 +105,9 @@ public class GameState implements GameStateView {
         this.paths = List.copyOf(roads);
         this.economy = new Economy(stage.startMoney());
         this.grid = new GridMap(paths);
-        this.waveManager = new WaveManager(stage.waves());
+        this.waveManager = infiniteGenerator != null
+                ? new WaveManager(infiniteGenerator, this.paths.size())
+                : new WaveManager(stage.waves());
     }
 
     /**
@@ -119,8 +134,15 @@ public class GameState implements GameStateView {
         }
         double dt = deltaSeconds * speed;
         // 1. New enemies from the timetable.
+        double hpMult = waveManager.isInfinite()
+                ? InfiniteWaveGenerator.hpMultiplierForWave(waveManager.getCurrentWave())
+                : 1.0;
         for (SpawnRequest request : waveManager.update(dt, enemies.isEmpty())) {
-            spawnEnemy(request.type().create(paths.get(request.pathIndex())));
+            Enemy spawned = request.type().create(paths.get(request.pathIndex()));
+            if (hpMult > 1.0) {
+                spawned.scaleHp(hpMult);
+            }
+            spawnEnemy(spawned);
         }
         // 2. Enemies. Loop over a copy: the boss's summon adds to the real list meanwhile.
         for (Enemy enemy : new ArrayList<>(enemies)) {
@@ -216,8 +238,8 @@ public class GameState implements GameStateView {
     private void decideResult() {
         if (baseHp == 0) {
             status = GameStatus.LOST;
-        } else if (waveManager.getTotalWaves() > 0 && waveManager.isFinished()
-                && enemies.isEmpty()) {
+        } else if (!waveManager.isInfinite() && waveManager.getTotalWaves() > 0
+                && waveManager.isFinished() && enemies.isEmpty()) {
             status = GameStatus.WON;
         }
     }
@@ -399,6 +421,24 @@ public class GameState implements GameStateView {
     @Override
     public int getTotalWaves() {
         return waveManager.getTotalWaves();
+    }
+
+    /**
+     * Returns whether this stage is running in Infinite Mode.
+     *
+     * @return {@code true} if infinite
+     */
+    public boolean isInfinite() {
+        return waveManager.isInfinite();
+    }
+
+    /**
+     * Returns how many waves have been fully cleared in this run.
+     *
+     * @return cleared wave count
+     */
+    public int getWavesCleared() {
+        return waveManager.getWavesCleared();
     }
 
     /**

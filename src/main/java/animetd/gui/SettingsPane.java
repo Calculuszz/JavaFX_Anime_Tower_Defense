@@ -11,20 +11,20 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * Reusable settings overlay allowing live BGM and SFX volume adjustments and save reset.
- *
- * <p>Can be shown on top of {@link MainMenuScene} or from {@link PausePane} during a stage.
- * Changes to BGM/SFX take effect immediately and are saved to disk when closed.</p>
+ * Reusable settings overlay allowing live BGM/SFX volume control, Fullscreen toggle (F11),
+ * and save data reset.
  */
 public final class SettingsPane extends StackPane {
 
     private final AppContext context;
+    private final SceneManager sceneManager;
     private final Runnable onClose;
     private final Runnable onReset;
     private final Slider bgmSlider;
     private final Slider sfxSlider;
     private final Label bgmValueLabel;
     private final Label sfxValueLabel;
+    private final Button fullscreenBtn;
     private final Label statusLabel;
     private final HBox confirmBox;
     private final Button resetBtn;
@@ -32,22 +32,25 @@ public final class SettingsPane extends StackPane {
     /**
      * Creates a settings overlay.
      *
-     * @param context shared app context for audio and profile reset
-     * @param onClose callback run when the overlay is dismissed
-     * @param onReset optional callback run after the save is reset (may be null)
+     * @param context      shared app context for audio and profile reset
+     * @param sceneManager scene manager for toggling fullscreen (may be null)
+     * @param onClose      callback run when the overlay is dismissed
+     * @param onReset      optional callback run after the save is reset (may be null)
      */
-    public SettingsPane(AppContext context, Runnable onClose, Runnable onReset) {
+    public SettingsPane(AppContext context, SceneManager sceneManager,
+                        Runnable onClose, Runnable onReset) {
         this.context = context;
+        this.sceneManager = sceneManager;
         this.onClose = onClose;
         this.onReset = onReset;
 
         getStyleClass().add("overlay-backdrop");
         setPrefSize(SceneManager.WINDOW_WIDTH, SceneManager.WINDOW_HEIGHT);
 
-        VBox card = new VBox(18);
+        VBox card = new VBox(16);
         card.getStyleClass().add("panel-card");
-        card.setMaxWidth(480);
-        card.setMaxHeight(410);
+        card.setMaxWidth(500);
+        card.setMaxHeight(470);
         card.setPadding(new Insets(28, 34, 28, 34));
         card.setAlignment(Pos.CENTER);
 
@@ -81,12 +84,33 @@ public final class SettingsPane extends StackPane {
         sfxValueLabel.setText(Math.round(sfxSlider.getValue()) + "%");
         HBox sfxRow = volumeRow("SFX Volume", sfxSlider, sfxValueLabel);
 
+        // Display mode row (Fullscreen / Windowed + F11)
+        Label displayLabel = new Label("Display (F11)");
+        displayLabel.getStyleClass().add("hud-label");
+        displayLabel.setPrefWidth(115);
+
+        fullscreenBtn = new Button();
+        fullscreenBtn.getStyleClass().add("action-button");
+        fullscreenBtn.setPrefWidth(240);
+        BaseScene.attachButtonJuice(fullscreenBtn);
+        fullscreenBtn.setOnAction(e -> {
+            context.getSoundManager().playSfx(SoundManager.Sfx.CLICK);
+            if (this.sceneManager != null) {
+                this.sceneManager.toggleFullscreen();
+                updateFullscreenLabel();
+            }
+        });
+        updateFullscreenLabel();
+        HBox displayRow = new HBox(12, displayLabel, fullscreenBtn);
+        displayRow.setAlignment(Pos.CENTER);
+
         statusLabel = new Label("");
         statusLabel.setStyle("-fx-text-fill: #8ef5a8; -fx-font-size: 13px; -fx-font-weight: bold;");
 
         // Reset save section with 2-step confirmation
         resetBtn = new Button("Reset Save Data");
         resetBtn.getStyleClass().add("danger-button");
+        BaseScene.attachButtonJuice(resetBtn);
 
         confirmBox = new HBox(10);
         confirmBox.setAlignment(Pos.CENTER);
@@ -98,11 +122,12 @@ public final class SettingsPane extends StackPane {
 
         Button confirmResetBtn = new Button("Yes, Reset");
         confirmResetBtn.getStyleClass().add("danger-button");
+        BaseScene.attachButtonJuice(confirmResetBtn);
         confirmResetBtn.setOnAction(e -> {
             context.getSoundManager().playSfx(SoundManager.Sfx.CLICK);
             context.resetProfile();
             hideConfirm();
-            statusLabel.setText("Save data has been reset to a fresh profile.");
+            statusLabel.setText("Save data has been reset.");
             if (this.onReset != null) {
                 this.onReset.run();
             }
@@ -110,6 +135,7 @@ public final class SettingsPane extends StackPane {
 
         Button cancelResetBtn = new Button("Cancel");
         cancelResetBtn.getStyleClass().add("action-button");
+        BaseScene.attachButtonJuice(cancelResetBtn);
         cancelResetBtn.setOnAction(e -> {
             context.getSoundManager().playSfx(SoundManager.Sfx.CLICK);
             hideConfirm();
@@ -127,6 +153,7 @@ public final class SettingsPane extends StackPane {
 
         Button closeBtn = new Button("Save & Close");
         closeBtn.getStyleClass().add("menu-button");
+        BaseScene.attachButtonJuice(closeBtn);
         closeBtn.setOnAction(e -> {
             context.getSoundManager().playSfx(SoundManager.Sfx.CLICK);
             context.getSoundManager().saveSettings();
@@ -136,18 +163,26 @@ public final class SettingsPane extends StackPane {
             }
         });
 
-        card.getChildren().addAll(title, bgmRow, sfxRow, resetBtn, confirmBox, statusLabel, closeBtn);
+        card.getChildren().addAll(title, bgmRow, sfxRow, displayRow, resetBtn, confirmBox, statusLabel, closeBtn);
         getChildren().add(card);
     }
 
     /**
-     * Refreshes slider positions from the current audio settings.
+     * Refreshes slider positions and display toggle from the current settings.
      */
     public void refresh() {
         bgmSlider.setValue(context.getSoundManager().getSettings().getBgmVolume() * 100);
         sfxSlider.setValue(context.getSoundManager().getSettings().getSfxVolume() * 100);
+        updateFullscreenLabel();
         statusLabel.setText("");
         hideConfirm();
+    }
+
+    private void updateFullscreenLabel() {
+        boolean fs = sceneManager != null
+                ? sceneManager.isFullscreen()
+                : context.getSoundManager().getSettings().isFullscreen();
+        fullscreenBtn.setText(fs ? "Mode: FULLSCREEN" : "Mode: WINDOWED (1280x720)");
     }
 
     private void hideConfirm() {
@@ -160,7 +195,7 @@ public final class SettingsPane extends StackPane {
     private static HBox volumeRow(String name, Slider slider, Label valueLabel) {
         Label label = new Label(name);
         label.getStyleClass().add("hud-label");
-        label.setPrefWidth(105);
+        label.setPrefWidth(115);
         valueLabel.setPrefWidth(48);
         HBox row = new HBox(12, label, slider, valueLabel);
         row.setAlignment(Pos.CENTER);

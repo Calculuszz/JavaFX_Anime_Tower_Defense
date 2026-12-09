@@ -119,10 +119,33 @@ public final class ResultPane extends StackPane {
         setVisible(true);
     }
 
+    /**
+     * Populates the overlay with the outcome of a finished Infinite Mode run.
+     *
+     * @param stage        the stage map played
+     * @param wavesCleared total waves cleared
+     * @param bestWave     all-time best wave record
+     * @param gemsEarned   gems awarded for this run
+     */
+    public void showInfiniteResult(StageId stage, int wavesCleared, int bestWave, int gemsEarned) {
+        titleLabel.setText("ENDLESS COMPLETE");
+        titleLabel.setStyle("-fx-font-size: 38px; -fx-font-weight: bold; -fx-text-fill: #7ae8ff;");
+        starsLabel.setText("WAVE " + wavesCleared);
+        starsLabel.setStyle("-fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: #ffe066;");
+        stageLabel.setText("Infinite Mode - " + stage.getName());
+        waveLabel.setText("Waves Cleared: " + wavesCleared);
+        hpLabel.setText("Best Record: Wave " + bestWave);
+        gemsLabel.setText("Reward: +" + gemsEarned + " Gems");
+        nextStageBtn.setVisible(false);
+        nextStageBtn.setManaged(false);
+        setVisible(true);
+    }
+
     private static Button makeBtn(String text, String styleClass, AppContext context, Runnable action) {
         Button b = new Button(text);
         b.getStyleClass().add(styleClass);
         b.setPrefWidth(175);
+        BaseScene.attachButtonJuice(b);
         b.setOnAction(e -> {
             if (context != null) {
                 context.getSoundManager().playSfx(SoundManager.Sfx.CLICK);

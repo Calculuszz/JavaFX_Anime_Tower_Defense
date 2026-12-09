@@ -13,26 +13,25 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests the list of stages and checks every stage file: it loads, has 10 waves, its
- * roads stay on the map and only go straight, and the stages get harder in order.
+ * Tests all 8 campaign stages: names, order, gem rewards, valid orthogonal roads,
+ * 10 waves with Boss only on Wave 10, and strictly increasing total enemy HP.
  */
 class StageIdTest {
 
     @Test
-    @DisplayName("Three stages in order with names, numbers, gem rewards and next()")
+    @DisplayName("Eight stages in order with names, numbers, gem rewards and next()")
     void values() {
-        assertEquals(3, StageId.values().length);
+        assertEquals(8, StageId.values().length);
         assertEquals("Forest Road", StageId.STAGE_1.getName());
-        assertEquals("Snake Valley", StageId.STAGE_2.getName());
-        assertEquals("Demon Gate", StageId.STAGE_3.getName());
+        assertEquals("Sakura Shrine", StageId.STAGE_2.getName());
+        assertEquals("Snake Valley", StageId.STAGE_3.getName());
+        assertEquals("Demon Gate", StageId.STAGE_8.getName());
         assertEquals(1, StageId.STAGE_1.getNumber());
-        assertEquals(3, StageId.STAGE_3.getNumber());
+        assertEquals(8, StageId.STAGE_8.getNumber());
         assertEquals(100, StageId.STAGE_1.getGemReward());
-        assertEquals(150, StageId.STAGE_2.getGemReward());
-        assertEquals(200, StageId.STAGE_3.getGemReward());
+        assertEquals(400, StageId.STAGE_8.getGemReward());
         assertEquals(StageId.STAGE_2, StageId.STAGE_1.next());
-        assertEquals(StageId.STAGE_3, StageId.STAGE_2.next());
-        assertNull(StageId.STAGE_3.next());
+        assertNull(StageId.STAGE_8.next());
     }
 
     @ParameterizedTest
@@ -54,7 +53,7 @@ class StageIdTest {
     @DisplayName("Every road stays on the map, starts at an edge, and only goes straight")
     void roadsAreClean(StageId id) {
         StageData stage = id.load();
-        assertEquals(id.getNumber(), stage.paths().size(), "stage N has N roads");
+        assertTrue(stage.paths().size() >= 1 && stage.paths().size() <= 3, id + " road count");
         for (double[][] road : stage.paths()) {
             for (double[] p : road) {
                 assertTrue(p[0] >= 0 && p[0] <= Constants.MAP_WIDTH, id + " x " + p[0]);
@@ -73,34 +72,15 @@ class StageIdTest {
     }
 
     @Test
-    @DisplayName("Later roads open later: stage 2 road 1 from wave 4, stage 3 road 2 from wave 3")
-    void layersOpenLater() {
-        assertEquals(4, firstWaveUsing(StageId.STAGE_2.load(), 1));
-        assertEquals(1, firstWaveUsing(StageId.STAGE_3.load(), 1));
-        assertEquals(3, firstWaveUsing(StageId.STAGE_3.load(), 2));
-        long bosses = StageId.STAGE_3.load().waves().get(9).groups().stream()
-                .filter(g -> g.type() == EnemyType.BOSS)
-                .peek(g -> assertTrue(g.path() == 0 || g.path() == 2))
-                .mapToInt(SpawnGroup::count).sum();
-        assertEquals(2, bosses);
-    }
-
-    @Test
-    @DisplayName("Stages get harder: total enemy HP of stage 1 < stage 2 < stage 3")
+    @DisplayName("Stages get harder in order from Stage 1 to Stage 8")
     void harderInOrder() {
-        int one = totalEnemyHp(StageId.STAGE_1.load());
-        int two = totalEnemyHp(StageId.STAGE_2.load());
-        int three = totalEnemyHp(StageId.STAGE_3.load());
-        assertTrue(one < two && two < three, one + " < " + two + " < " + three);
-    }
-
-    private static int firstWaveUsing(StageData stage, int road) {
-        for (int w = 0; w < stage.waves().size(); w++) {
-            if (stage.waves().get(w).groups().stream().anyMatch(g -> g.path() == road)) {
-                return w + 1;
-            }
+        StageId[] all = StageId.values();
+        int prevHp = totalEnemyHp(all[0].load());
+        for (int i = 1; i < all.length; i++) {
+            int currHp = totalEnemyHp(all[i].load());
+            assertTrue(currHp > prevHp, all[i - 1] + " (" + prevHp + ") < " + all[i] + " (" + currHp + ")");
+            prevHp = currHp;
         }
-        return -1;
     }
 
     /** Sum of the starting HP of every enemy the waves send. */

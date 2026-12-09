@@ -40,12 +40,17 @@ class AssetCompletenessTest {
     }
 
     @Test
-    @DisplayName("Menu and 3 stage backgrounds exist in resources")
+    @DisplayName("Menu and all 8 stage backgrounds exist in resources")
     void allBackgroundsExist() {
         for (String bg : List.of(
                 "images/menu_background.png",
                 "images/stage_forest.png",
+                "images/stage_sakura.png",
                 "images/stage_valley.png",
+                "images/stage_ruins.png",
+                "images/stage_frozen.png",
+                "images/stage_sky.png",
+                "images/stage_magma.png",
                 "images/stage_demon.png")) {
             assertTrue(ResourceLoader.exists(bg), "Missing background: " + bg);
         }

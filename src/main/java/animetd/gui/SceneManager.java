@@ -1,7 +1,19 @@
 package animetd.gui;
 
+import javafx.animation.Interpolator;
+import javafx.animation.SequentialTransition;
+import javafx.animation.TranslateTransition;
+import javafx.scene.Group;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.EnumMap;
@@ -9,16 +21,17 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Shows one screen at a time inside a single fixed-size window. Screens are created
- * lazily the first time they are shown and then reused, so their state survives
- * switching back and forth.
+ * Manages screens inside a 16:9 viewport that scales cleanly between 1280x720 windowed
+ * mode and fullscreen mode ({@code F11}) without distorting layout or mouse coordinates.
+ *
+ * <p>Screen changes play a diagonal tactical shutter wipe transition.</p>
  */
-public class SceneManager {
+public final class SceneManager {
 
-    /** Width of the game window in pixels. */
+    /** Logical width of the game viewport in pixels. */
     public static final int WINDOW_WIDTH = 1280;
 
-    /** Height of the game window in pixels. */
+    /** Logical height of the game viewport in pixels. */
     public static final int WINDOW_HEIGHT = 720;
 
     /** Stylesheet shared by every screen. */
@@ -26,28 +39,115 @@ public class SceneManager {
 
     private final Stage stage;
     private final Scene scene;
+    private final StackPane letterboxRoot;
+    private final StackPane contentSlot;
+    private final Pane transitionLayer;
+    private final StackPane scaledViewport;
     private final Map<SceneId, Function<SceneManager, BaseScene>> factories = new EnumMap<>(SceneId.class);
     private final Map<SceneId, BaseScene> screens = new EnumMap<>(SceneId.class);
     private AppContext context;
     private BaseScene current;
     private SceneId currentId;
+    private boolean transitioning;
 
     /**
-     * Sets up the window: fixed 1280x720 size and not resizable.
+     * Sets up the window with a 1280x720 logical viewport, fullscreen auto-scaling,
+     * global {@code F11} shortcut, and tactical transition layer.
      *
      * @param stage the primary stage given by JavaFX
      */
     public SceneManager(Stage stage) {
         this.stage = stage;
-        this.scene = new Scene(new javafx.scene.layout.Pane(), WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.contentSlot = new StackPane();
+        this.contentSlot.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.contentSlot.setMinSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.contentSlot.setMaxSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+
+        this.transitionLayer = new Pane();
+        this.transitionLayer.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.transitionLayer.setMouseTransparent(true);
+        this.transitionLayer.setClip(new Rectangle(WINDOW_WIDTH, WINDOW_HEIGHT));
+
+        this.scaledViewport = new StackPane(contentSlot, transitionLayer);
+        this.scaledViewport.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.scaledViewport.setMinSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        this.scaledViewport.setMaxSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+
+        Group scaleWrapper = new Group(scaledViewport);
+        this.letterboxRoot = new StackPane(scaleWrapper);
+        this.letterboxRoot.setStyle("-fx-background-color: #06060d;");
+
+        this.scene = new Scene(letterboxRoot, WINDOW_WIDTH, WINDOW_HEIGHT, Color.web("#06060d"));
         URL css = SceneManager.class.getResource(STYLESHEET);
         if (css != null) {
             scene.getStylesheets().add(css.toExternalForm());
         } else {
             System.err.println("[SceneManager] stylesheet not found: " + STYLESHEET);
         }
+
+        // Auto-scale 1280x720 logical viewport proportionally in fullscreen or resized windows
+        scene.widthProperty().addListener((obs, o, n) -> updateViewportScale());
+        scene.heightProperty().addListener((obs, o, n) -> updateViewportScale());
+
+        // Global F11 fullscreen toggle
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.F11) {
+                toggleFullscreen();
+                event.consume();
+            }
+        });
+
         stage.setScene(scene);
-        stage.setResizable(false);
+        stage.setResizable(true);
+        stage.setMinWidth(960);
+        stage.setMinHeight(540);
+        stage.setFullScreenExitHint("Press F11 or ESC to exit Fullscreen");
+    }
+
+    private void updateViewportScale() {
+        double sw = scene.getWidth();
+        double sh = scene.getHeight();
+        if (sw <= 0 || sh <= 0) {
+            return;
+        }
+        double scale = Math.min(sw / WINDOW_WIDTH, sh / WINDOW_HEIGHT);
+        scaledViewport.setScaleX(scale);
+        scaledViewport.setScaleY(scale);
+    }
+
+    /**
+     * Toggles between fullscreen and 1280x720 windowed mode, saving the preference.
+     */
+    public void toggleFullscreen() {
+        setFullscreen(!stage.isFullScreen());
+    }
+
+    /**
+     * Switches fullscreen mode on or off and persists the setting.
+     *
+     * @param fullscreen {@code true} for fullscreen, {@code false} for windowed
+     */
+    public void setFullscreen(boolean fullscreen) {
+        stage.setFullScreen(fullscreen);
+        if (!fullscreen) {
+            stage.setWidth(WINDOW_WIDTH + (stage.getWidth() - scene.getWidth()));
+            stage.setHeight(WINDOW_HEIGHT + (stage.getHeight() - scene.getHeight()));
+            stage.centerOnScreen();
+        }
+        if (context != null) {
+            context.getSoundManager().getSettings().setFullscreen(fullscreen);
+            context.getSoundManager().saveSettings();
+        }
+        updateViewportScale();
+    }
+
+    /**
+     * Returns whether the window is currently in fullscreen mode.
+     *
+     * @return {@code true} if fullscreen
+     */
+    public boolean isFullscreen() {
+        return stage.isFullScreen();
     }
 
     /**
@@ -62,12 +162,22 @@ public class SceneManager {
     }
 
     /**
-     * Replaces the current screen with the given one.
+     * Replaces the current screen with the given one, playing a diagonal tactical shutter
+     * wipe when transitioning between screens.
      *
      * @param id the screen to show
      * @throws IllegalStateException if no factory was registered for {@code id}
      */
     public void switchTo(SceneId id) {
+        BaseScene next = resolveScreen(id);
+        if (current == null || transitioning) {
+            applyScreenImmediately(id, next);
+            return;
+        }
+        playShutterTransition(id, next);
+    }
+
+    private BaseScene resolveScreen(SceneId id) {
         BaseScene next = screens.get(id);
         if (next == null) {
             Function<SceneManager, BaseScene> factory = factories.get(id);
@@ -77,14 +187,53 @@ public class SceneManager {
             next = factory.apply(this);
             screens.put(id, next);
         }
+        return next;
+    }
+
+    private void applyScreenImmediately(SceneId id, BaseScene next) {
         if (current != null) {
             current.onExit();
         }
         next.ensureBuilt();
-        scene.setRoot(next.getRoot());
+        contentSlot.getChildren().setAll(next.getRoot());
         current = next;
         currentId = id;
         next.onEnter();
+    }
+
+    private void playShutterTransition(SceneId id, BaseScene next) {
+        transitioning = true;
+        double skew = 160;
+        Polygon shutter = new Polygon(
+                0, 0,
+                WINDOW_WIDTH + skew, 0,
+                WINDOW_WIDTH, WINDOW_HEIGHT,
+                -skew, WINDOW_HEIGHT
+        );
+        shutter.setFill(Color.web("#0d0e1c"));
+        shutter.setStroke(Color.web("#ffbe3b"));
+        shutter.setStrokeWidth(6);
+        shutter.setTranslateX(-(WINDOW_WIDTH + skew + 40));
+
+        transitionLayer.getChildren().setAll(shutter);
+
+        TranslateTransition sweepIn = new TranslateTransition(Duration.millis(170), shutter);
+        sweepIn.setFromX(-(WINDOW_WIDTH + skew + 40));
+        sweepIn.setToX(0);
+        sweepIn.setInterpolator(Interpolator.EASE_IN);
+        sweepIn.setOnFinished(e -> applyScreenImmediately(id, next));
+
+        TranslateTransition sweepOut = new TranslateTransition(Duration.millis(190), shutter);
+        sweepOut.setFromX(0);
+        sweepOut.setToX(WINDOW_WIDTH + skew + 40);
+        sweepOut.setInterpolator(Interpolator.EASE_OUT);
+
+        SequentialTransition seq = new SequentialTransition(sweepIn, sweepOut);
+        seq.setOnFinished(e -> {
+            transitionLayer.getChildren().clear();
+            transitioning = false;
+        });
+        seq.play();
     }
 
     /**

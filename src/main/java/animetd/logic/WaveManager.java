@@ -34,6 +34,8 @@ public class WaveManager {
     }
 
     private final List<WaveData> waves;
+    private final InfiniteWaveGenerator infiniteGenerator;
+    private final int roadCount;
     private final List<ScheduledSpawn> schedule = new ArrayList<>();
     private int waveIndex;
     private double clock;
@@ -53,7 +55,26 @@ public class WaveManager {
             throw new IllegalArgumentException("waves must not be null");
         }
         this.waves = List.copyOf(waves);
+        this.infiniteGenerator = null;
+        this.roadCount = 1;
         this.finished = this.waves.isEmpty();
+    }
+
+    /**
+     * Creates an endless timetable backed by an {@link InfiniteWaveGenerator}.
+     *
+     * @param generator generates each wave on demand
+     * @param roadCount number of roads on the map ({@code >= 1})
+     * @throws IllegalArgumentException if {@code generator} is null or {@code roadCount < 1}
+     */
+    public WaveManager(InfiniteWaveGenerator generator, int roadCount) {
+        if (generator == null || roadCount < 1) {
+            throw new IllegalArgumentException("generator must not be null and roadCount >= 1");
+        }
+        this.waves = List.of();
+        this.infiniteGenerator = generator;
+        this.roadCount = roadCount;
+        this.finished = false;
     }
 
     /**
@@ -92,7 +113,10 @@ public class WaveManager {
         inBreak = false;
         breakTimer = 0;
         clock = startClock;
-        for (SpawnGroup group : waves.get(waveIndex).groups()) {
+        WaveData data = infiniteGenerator != null
+                ? infiniteGenerator.generateWave(waveIndex + 1, roadCount)
+                : waves.get(waveIndex);
+        for (SpawnGroup group : data.groups()) {
             for (int i = 0; i < group.count(); i++) {
                 schedule.add(new ScheduledSpawn(group.delay() + i * group.interval(),
                         new SpawnRequest(group.type(), group.path())));
@@ -103,7 +127,11 @@ public class WaveManager {
     }
 
     private void endWave() {
-        if (waveIndex == waves.size() - 1) {
+        if (infiniteGenerator != null) {
+            waveIndex++;
+            inBreak = true;
+            breakTimer = BREAK_SECONDS;
+        } else if (waveIndex == waves.size() - 1) {
             finished = true;
         } else {
             waveIndex++;
@@ -133,12 +161,33 @@ public class WaveManager {
     }
 
     /**
-     * Returns how many waves the stage has.
+     * Returns how many waves the stage has, or {@code -1} in Infinite Mode.
      *
-     * @return the number of waves
+     * @return the number of waves, or {@code -1} when infinite
      */
     public int getTotalWaves() {
-        return waves.size();
+        return infiniteGenerator != null ? -1 : waves.size();
+    }
+
+    /**
+     * Returns whether this wave manager runs endlessly in Infinite Mode.
+     *
+     * @return {@code true} if infinite
+     */
+    public boolean isInfinite() {
+        return infiniteGenerator != null;
+    }
+
+    /**
+     * Returns how many waves have been fully cleared so far.
+     *
+     * @return cleared wave count ({@code >= 0})
+     */
+    public int getWavesCleared() {
+        if (infiniteGenerator != null) {
+            return waveIndex;
+        }
+        return finished ? waves.size() : waveIndex;
     }
 
     /**

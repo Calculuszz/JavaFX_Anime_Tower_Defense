@@ -36,7 +36,7 @@ public class MainMenuScene extends BaseScene {
         Label title = new Label("ANIME TOWER DEFENSE");
         title.getStyleClass().add("title-label");
 
-        Label subtitle = new Label("Summon Heroes  •  Defend the Realm  •  Conquer the Demon Gate");
+        Label subtitle = new Label("Defend the realm with your heroes");
         subtitle.getStyleClass().add("subtitle-label");
 
         statusBadge = new Label();
@@ -65,7 +65,7 @@ public class MainMenuScene extends BaseScene {
 
         AppContext ctx = getContext();
         if (ctx != null) {
-            settingsPane = new SettingsPane(ctx, this::closeSettings, this::refreshBadge);
+            settingsPane = new SettingsPane(ctx, getSceneManager(), this::closeSettings, this::refreshBadge);
             settingsPane.setVisible(false);
             getRoot().getChildren().add(settingsPane);
         }
@@ -89,9 +89,13 @@ public class MainMenuScene extends BaseScene {
         String freeText = profile.getFreePulls() > 0
                 ? "   |   Free Pulls: " + profile.getFreePulls()
                 : "";
+        String infText = profile.getBestInfiniteWave() > 0
+                ? "   |   Best Infinite: Wave " + profile.getBestInfiniteWave()
+                : "";
         statusBadge.setText("Gems: " + profile.getGems()
                 + freeText
-                + "   |   Units: " + profile.getInventory().getOwned().size() + "/16");
+                + "   |   Heroes: " + profile.getInventory().getOwned().size() + "/16"
+                + infText);
     }
 
     private void openSettings() {

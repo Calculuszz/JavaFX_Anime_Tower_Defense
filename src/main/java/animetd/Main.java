@@ -60,6 +60,10 @@ public class Main extends Application {
         stage.setOnCloseRequest(event -> appContext.getSoundManager().stopBgm());
         sceneManager.switchTo(SceneId.MAIN_MENU);
         stage.show();
+        if (appContext.getSoundManager().getSettings().isFullscreen()
+                && !getParameters().getRaw().contains(SMOKE_TEST_FLAG)) {
+            sceneManager.setFullscreen(true);
+        }
         stage.toFront();
 
         if (getParameters().getRaw().contains(SMOKE_TEST_FLAG)) {

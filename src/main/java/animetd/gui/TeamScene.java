@@ -6,7 +6,6 @@ import animetd.data.Team;
 import animetd.entity.UnitLine;
 import animetd.entity.UnitType;
 import animetd.sound.SoundManager;
-import animetd.util.ResourceLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -152,10 +151,7 @@ public class TeamScene extends BaseScene {
         card.setPadding(new Insets(10, 14, 10, 14));
         card.setAlignment(Pos.CENTER_LEFT);
 
-        ImageView icon = new ImageView(ResourceLoader.getImage(ResourceLoader.spritePath(equipped.getSpriteKey())));
-        icon.setFitWidth(68);
-        icon.setFitHeight(68);
-        icon.setPreserveRatio(true);
+        ImageView icon = createUnitAvatar(equipped, 68, 10);
 
         Label slotTag = new Label(line.name() + " SLOT");
         slotTag.setStyle("-fx-text-fill: #9fb0ff; -fx-font-size: 11px; -fx-font-weight: bold;");
@@ -163,8 +159,8 @@ public class TeamScene extends BaseScene {
         Label name = new Label(equipped.getDisplayName());
         name.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
 
-        Label rarity = new Label(equipped.getRarity().name() + "  •  $" + equipped.getCost()
-                + "  •  DMG " + equipped.getDamage());
+        Label rarity = new Label(equipped.getRarity().name() + "  |  Cost " + equipped.getCost()
+                + "  |  DMG " + equipped.getDamage());
         rarity.setStyle("-fx-text-fill: " + rarityColor + "; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         VBox info = new VBox(3, slotTag, name, rarity);
@@ -190,10 +186,7 @@ public class TeamScene extends BaseScene {
             card.setOpacity(0.45);
         }
 
-        ImageView icon = new ImageView(ResourceLoader.getImage(ResourceLoader.spritePath(type.getSpriteKey())));
-        icon.setFitWidth(58);
-        icon.setFitHeight(58);
-        icon.setPreserveRatio(true);
+        ImageView icon = createUnitAvatar(type, 58, 8);
 
         Label name = new Label(type.getDisplayName());
         name.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");

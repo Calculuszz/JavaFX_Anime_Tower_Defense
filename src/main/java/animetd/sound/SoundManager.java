@@ -56,8 +56,14 @@ public class SoundManager {
         CLICK("sounds/ui_click.wav"),
         /** Placing a unit on a tile. */
         PLACE("sounds/unit_place.wav"),
-        /** Unit attack sound. */
+        /** Unit attack sound (generic fallback). */
         ATTACK("sounds/unit_attack.wav"),
+        /** Swordsman metallic blade slash. */
+        ATTACK_SWORD("sounds/attack_sword.wav"),
+        /** Archer bowstring twang. */
+        ATTACK_BOW("sounds/attack_bow.wav"),
+        /** Mage arcane blast. */
+        ATTACK_MAGIC("sounds/attack_magic.wav"),
         /** Unit skill activation sound. */
         SKILL("sounds/unit_skill.wav"),
         /** Unit upgrade chime. */
@@ -68,6 +74,8 @@ public class SoundManager {
         ENEMY_DIE("sounds/enemy_die.wav"),
         /** Gacha summon fanfare. */
         SUMMON("sounds/summon.wav"),
+        /** High-rarity Legendary/Mythic summon fanfare. */
+        SUMMON_MYTHIC("sounds/summon_mythic.wav"),
         /** Stage victory fanfare. */
         VICTORY("sounds/victory.wav"),
         /** Stage defeat chord. */
@@ -197,7 +205,8 @@ public class SoundManager {
         if (vol <= 0.001) {
             return;
         }
-        if (sfx == Sfx.ATTACK) {
+        if (sfx == Sfx.ATTACK || sfx == Sfx.ATTACK_SWORD
+                || sfx == Sfx.ATTACK_BOW || sfx == Sfx.ATTACK_MAGIC) {
             long now = System.nanoTime();
             if (now - lastAttackSfxNanos < MIN_ATTACK_SFX_GAP_NANOS) {
                 return;

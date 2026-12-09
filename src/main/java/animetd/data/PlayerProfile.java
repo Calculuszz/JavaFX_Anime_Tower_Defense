@@ -46,6 +46,7 @@ public class PlayerProfile implements Saveable {
 
     private int gems;
     private int freePulls = STARTING_FREE_PULLS;
+    private int bestInfiniteWave;
     private final Inventory inventory = Inventory.starter();
     private final Team team = new Team();
     private final Set<StageId> cleared = EnumSet.noneOf(StageId.class);
@@ -238,6 +239,35 @@ public class PlayerProfile implements Saveable {
     }
 
     /**
+     * Returns the player's highest wave cleared in Infinite Mode.
+     *
+     * @return best infinite wave ({@code 0} if never cleared a wave)
+     */
+    public int getBestInfiniteWave() {
+        return bestInfiniteWave;
+    }
+
+    /**
+     * Records a completed Infinite Mode run: updates the best wave record and awards Gems
+     * based on waves cleared.
+     *
+     * @param wavesCleared number of waves cleared ({@code >= 0})
+     * @return gems earned from this run
+     * @throws IllegalArgumentException if {@code wavesCleared < 0}
+     */
+    public int recordInfiniteRun(int wavesCleared) {
+        if (wavesCleared < 0) {
+            throw new IllegalArgumentException("wavesCleared must not be negative: " + wavesCleared);
+        }
+        if (wavesCleared > bestInfiniteWave) {
+            bestInfiniteWave = wavesCleared;
+        }
+        int reward = animetd.logic.InfiniteWaveGenerator.gemRewardForWavesCleared(wavesCleared);
+        gems += reward;
+        return reward;
+    }
+
+    /**
      * Returns the profile as plain values:
      * <pre>
      * {"gems": 120, "cleared": ["STAGE_1"], "stars": {"STAGE_1": 3}, "freePulls": 0,
@@ -262,6 +292,7 @@ public class PlayerProfile implements Saveable {
         }
         data.put("stars", stars);
         data.put("freePulls", freePulls);
+        data.put("bestInfiniteWave", bestInfiniteWave);
         List<String> owned = new ArrayList<>();
         for (UnitType type : inventory.getOwned()) {
             owned.add(type.name());
@@ -311,6 +342,11 @@ public class PlayerProfile implements Saveable {
                 throw new IllegalArgumentException("freePulls must not be negative: " + free);
             }
             profile.freePulls = free;
+            int bestInf = ((Number) data.getOrDefault("bestInfiniteWave", 0)).intValue();
+            if (bestInf < 0) {
+                throw new IllegalArgumentException("bestInfiniteWave must not be negative: " + bestInf);
+            }
+            profile.bestInfiniteWave = bestInf;
             for (Object name : (List<?>) data.getOrDefault("inventory", List.of())) {
                 profile.inventory.add(UnitType.valueOf((String) name));
             }

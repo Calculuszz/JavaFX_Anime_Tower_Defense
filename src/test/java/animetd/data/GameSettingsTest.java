@@ -30,15 +30,16 @@ class GameSettingsTest {
     }
 
     @Test
-    @DisplayName("save then load returns the same volumes")
+    @DisplayName("save then load returns the same volumes and fullscreen flag")
     void roundTripSaveAndLoad(@TempDir Path tempDir) {
         Path file = tempDir.resolve("settings.json");
-        GameSettings original = new GameSettings(0.25, 0.90);
+        GameSettings original = new GameSettings(0.25, 0.90, true);
         assertTrue(original.save(file));
 
         GameSettings loaded = GameSettings.load(file);
         assertEquals(0.25, loaded.getBgmVolume(), 1e-9);
         assertEquals(0.90, loaded.getSfxVolume(), 1e-9);
+        assertTrue(loaded.isFullscreen());
     }
 
     @Test

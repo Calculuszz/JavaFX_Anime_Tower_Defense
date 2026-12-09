@@ -49,11 +49,11 @@ class PlayerProfileTest {
         assertTrue(p.isUnlocked(StageId.STAGE_2));
         assertFalse(p.isUnlocked(StageId.STAGE_3));
         assertEquals(20, p.recordClear(StageId.STAGE_1, 20));
-        assertEquals(150, p.recordClear(StageId.STAGE_2, 10));
+        assertEquals(120, p.recordClear(StageId.STAGE_2, 10));
         assertTrue(p.isUnlocked(StageId.STAGE_3));
-        assertEquals(200, p.recordClear(StageId.STAGE_3, 20));
-        assertEquals(40, p.recordClear(StageId.STAGE_3, 20));
-        assertEquals(100 + 20 + 150 + 200 + 40, p.getGems());
+        assertEquals(150, p.recordClear(StageId.STAGE_3, 20));
+        assertEquals(30, p.recordClear(StageId.STAGE_3, 20));
+        assertEquals(100 + 20 + 120 + 150 + 30, p.getGems());
     }
 
     @Test
@@ -87,11 +87,11 @@ class PlayerProfileTest {
         p.recordClear(StageId.STAGE_1, 20);
         p.recordClear(StageId.STAGE_2, 17);
         Map<String, Object> data = p.toSaveData();
-        assertEquals(250, data.get("gems"));
+        assertEquals(220, data.get("gems"));
         assertEquals(List.of("STAGE_1", "STAGE_2"), data.get("cleared"));
 
         PlayerProfile back = PlayerProfile.fromSaveData(data);
-        assertEquals(250, back.getGems());
+        assertEquals(220, back.getGems());
         assertTrue(back.isUnlocked(StageId.STAGE_3));
         assertEquals(3, back.getBestStars(StageId.STAGE_1));
         assertEquals(2, back.getBestStars(StageId.STAGE_2));
