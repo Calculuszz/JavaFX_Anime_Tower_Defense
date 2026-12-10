@@ -139,6 +139,8 @@ public class GameScene extends BaseScene {
     private Label dpCounterLabel;
     private final List<StackPane> unitCardNodes = new ArrayList<>();
     private final List<Label> unitCostLabels = new ArrayList<>();
+    /** "placed/limit" counter on each unit card, e.g. "2/3". */
+    private final List<Label> unitLimitLabels = new ArrayList<>();
     private VBox inspectorBox;
     private Label inspectorTitle;
     private Label inspectorStats;
@@ -536,6 +538,7 @@ public class GameScene extends BaseScene {
         unitCardsBox.getChildren().clear();
         unitCardNodes.clear();
         unitCostLabels.clear();
+        unitLimitLabels.clear();
 
         List<UnitType> team = gameState.getTeamTypes();
         for (int i = 0; i < team.size(); i++) {
@@ -567,6 +570,10 @@ public class GameScene extends BaseScene {
             StackPane.setAlignment(costLabel, Pos.TOP_RIGHT);
             StackPane.setMargin(costLabel, new Insets(3, 3, 0, 0));
 
+            Label limitLabel = new Label();
+            StackPane.setAlignment(limitLabel, Pos.TOP_RIGHT);
+            StackPane.setMargin(limitLabel, new Insets(28, 3, 0, 0));
+
             Label nameLabel = new Label("[" + slotNum + "] " + type.getDisplayName());
             nameLabel.setMaxWidth(120);
             nameLabel.setAlignment(Pos.CENTER);
@@ -584,7 +591,7 @@ public class GameScene extends BaseScene {
             bottomStrip.setMouseTransparent(true);
             StackPane.setAlignment(bottomStrip, Pos.BOTTOM_CENTER);
 
-            card.getChildren().addAll(portrait, classBadge, costLabel, bottomStrip);
+            card.getChildren().addAll(portrait, classBadge, costLabel, limitLabel, bottomStrip);
 
             Tooltip tip = new Tooltip(buildUnitTooltip(type));
             tip.setShowDelay(javafx.util.Duration.millis(180));
@@ -597,6 +604,7 @@ public class GameScene extends BaseScene {
 
             unitCardNodes.add(card);
             unitCostLabels.add(costLabel);
+            unitLimitLabels.add(limitLabel);
             unitCardsBox.getChildren().add(card);
         }
     }
@@ -641,7 +649,16 @@ public class GameScene extends BaseScene {
             Label costLbl = unitCostLabels.get(i);
             UnitType type = team.get(i);
             boolean selected = (type == placingType);
-            boolean affordable = money >= type.getCost();
+            int placed = gameState.getPlacedCount(type.getLine());
+            int limit = gameState.getUnitLimit(type.getLine());
+            boolean full = placed >= limit;
+            boolean affordable = money >= type.getCost() && !full;
+
+            Label limitLbl = unitLimitLabels.get(i);
+            limitLbl.setText(placed + "/" + limit);
+            limitLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
+                    + "-fx-text-fill: " + (full ? "#ff6b81" : "#9effc4")
+                    + "; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 1 6;");
 
             card.setTranslateY(selected ? -8 : 0);
             card.setOpacity(affordable || selected ? 1.0 : 0.56);
@@ -650,7 +667,7 @@ public class GameScene extends BaseScene {
                     + "; -fx-border-width: " + (selected ? "3" : "2") + "; -fx-cursor: hand; "
                     + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 8, 0.25, 0, 3);");
             costLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
-                    + "-fx-text-fill: " + (affordable ? "#ffffff" : "#ff6b81")
+                    + "-fx-text-fill: " + (money >= type.getCost() ? "#ffffff" : "#ff6b81")
                     + "; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 1 7;");
         }
     }
@@ -1685,7 +1702,9 @@ public class GameScene extends BaseScene {
         if (hoverCol >= 0 && hoverCol < Constants.MAP_COLS
                 && hoverRow >= 0 && hoverRow < Constants.MAP_ROWS) {
             boolean valid = gameState.canPlace(placingType, hoverCol, hoverRow)
-                    && gameState.getMoney() >= placingType.getCost();
+                    && gameState.getMoney() >= placingType.getCost()
+                    && gameState.getPlacedCount(placingType.getLine())
+                        < gameState.getUnitLimit(placingType.getLine());
             double tx = hoverCol * Constants.TILE_SIZE;
             double ty = hoverRow * Constants.TILE_SIZE;
             double cx = GridMap.centerX(hoverCol);
