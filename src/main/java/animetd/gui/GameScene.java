@@ -414,7 +414,13 @@ public class GameScene extends BaseScene {
                     + gameState.getUnitLimit(placingType.getLine()) + ")!");
             case WRONG_ZONE -> {
                 ZoneType zone = gameState.getZone(col, row);
-                showToast(zone == ZoneType.SWORDSMAN_ONLY ? "Swordsman only zone!" : "Archer only zone!");
+                if (zone == ZoneType.MELEE) {
+                    showToast("Melee zone: Swordsman / Support only!");
+                } else if (zone == ZoneType.RANGED) {
+                    showToast("Ranged zone: Archer / Mage / Support only!");
+                } else {
+                    showToast("Cannot deploy outside a zone!");
+                }
             }
         }
     }
@@ -1664,27 +1670,36 @@ public class GameScene extends BaseScene {
     }
 
     /**
-     * Tints every zone tile: blue for Swordsman only, orange for Archer only, with a
-     * small letter in the corner. Brighter while the player is holding a unit.
+     * Tints the map by zone: blue for MELEE, orange for RANGED with a small letter in the
+     * corner, and darkens scenery tiles (no zone) on a stage that uses zones. Brighter while
+     * the player is holding a unit.
      */
     private void drawZones(GraphicsContext gc) {
-        double alpha = placingType != null ? 0.32 : 0.16;
+        if (!gameState.hasZones()) {
+            return;
+        }
+        boolean holding = placingType != null;
+        double alpha = holding ? 0.32 : 0.16;
         double t = Constants.TILE_SIZE;
         for (int r = 0; r < Constants.MAP_ROWS; r++) {
             for (int c = 0; c < Constants.MAP_COLS; c++) {
                 ZoneType zone = gameState.getZone(c, r);
                 if (zone == null) {
+                    if (holding && gameState.canPlace(c, r)) {   // scenery, not road
+                        gc.setFill(Color.rgb(0, 0, 0, 0.35));
+                        gc.fillRect(c * t, r * t, t, t);
+                    }
                     continue;
                 }
-                boolean sword = zone == ZoneType.SWORDSMAN_ONLY;
-                Color base = sword ? Color.rgb(80, 150, 255) : Color.rgb(255, 170, 60);
+                boolean melee = zone == ZoneType.MELEE;
+                Color base = melee ? Color.rgb(80, 150, 255) : Color.rgb(255, 170, 60);
                 gc.setFill(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha));
                 gc.fillRect(c * t + 1, r * t + 1, t - 2, t - 2);
                 gc.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha + 0.3));
                 gc.setLineWidth(1.5);
                 gc.strokeRect(c * t + 2, r * t + 2, t - 4, t - 4);
                 gc.setFill(Color.color(1, 1, 1, alpha + 0.4));
-                gc.fillText(sword ? "S" : "A", c * t + 6, r * t + 16);
+                gc.fillText(melee ? "M" : "R", c * t + 6, r * t + 16);
             }
         }
     }

@@ -260,7 +260,7 @@ public class GameState implements GameStateView {
      * placeUnit(ARCHER, 5, 2) with 300 money:
      *   Archers on the map 0 < limit 5         ok
      *   tile is not road and inside the map    ok
-     *   tile has no zone, or ARCHER_ONLY       ok
+     *   tile is RANGED (or map has no zones)   ok
      *   tile is empty                          ok
      *   300 >= 120                             ok
      *   money 300 - 120 = 180, Archer at (352, 160)   OK
@@ -376,11 +376,21 @@ public class GameState implements GameStateView {
      *
      * @param col column
      * @param row row
-     * @return {@link ZoneType#SWORDSMAN_ONLY}, {@link ZoneType#ARCHER_ONLY}, or
-     *         {@code null} for no zone (every unit allowed)
+     * @return {@link ZoneType#MELEE}, {@link ZoneType#RANGED}, or {@code null} for a tile
+     *         without a zone (scenery on a stage with zones)
      */
     public ZoneType getZone(int col, int row) {
         return grid.getZone(col, row);
+    }
+
+    /**
+     * Returns whether this stage uses zones. If it does, tiles without a zone are scenery
+     * and the GUI can darken them.
+     *
+     * @return {@code true} if the stage has at least one zone tile
+     */
+    public boolean hasZones() {
+        return grid.hasZones();
     }
 
     /**

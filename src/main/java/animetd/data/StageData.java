@@ -13,7 +13,7 @@ import java.util.List;
  *   "paths": [ [[0, 96], [352, 96], ...],          road 0
  *              [[0, 480], [224, 480], ...] ],      road 1 (optional)
  *   "waves": [ { "groups": [ { "type": "NORMAL", "count": 5, "interval": 1.5, "path": 1 } ] }, ... ],
- *   "zones": [ { "type": "ARCHER_ONLY", "from": [5, 2], "to": [6, 3] } ]   (optional, in tiles)
+ *   "zones": [ { "type": "RANGED", "from": [5, 2], "to": [6, 3] } ]   (optional, in tiles)
  * }
  * </pre>
  *

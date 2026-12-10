@@ -34,25 +34,25 @@ class StageZonesTest {
     @DisplayName("Zones are read with their type and corners in tiles")
     void readsZones() {
         StageData data = StageLoader.fromJson(stage("""
-                , "zones": [ { "type": "SWORDSMAN_ONLY", "from": [2, 3], "to": [3, 4] },
-                             { "type": "ARCHER_ONLY", "from": [6, 3], "to": [6, 4] } ]"""));
+                , "zones": [ { "type": "MELEE", "from": [2, 3], "to": [3, 4] },
+                             { "type": "RANGED", "from": [6, 3], "to": [6, 4] } ]"""));
         assertEquals(2, data.zones().size());
         ZoneData first = data.zones().get(0);
-        assertEquals(ZoneType.SWORDSMAN_ONLY, first.type());
+        assertEquals(ZoneType.MELEE, first.type());
         assertArrayEquals(new int[] {2, 3}, first.from());
         assertArrayEquals(new int[] {3, 4}, first.to());
-        assertEquals(ZoneType.ARCHER_ONLY, data.zones().get(1).type());
+        assertEquals(ZoneType.RANGED, data.zones().get(1).type());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
         ", \"zones\": [ { \"type\": \"MAGE_ONLYY\", \"from\": [1, 1], \"to\": [2, 2] } ]",
         ", \"zones\": [ { \"from\": [1, 1], \"to\": [2, 2] } ]",
-        ", \"zones\": [ { \"type\": \"ARCHER_ONLY\", \"from\": [1], \"to\": [2, 2] } ]",
-        ", \"zones\": [ { \"type\": \"ARCHER_ONLY\", \"to\": [2, 2] } ]",
-        ", \"zones\": [ { \"type\": \"ARCHER_ONLY\", \"from\": [-1, 0], \"to\": [2, 2] } ]",
-        ", \"zones\": [ { \"type\": \"ARCHER_ONLY\", \"from\": [0, 0], \"to\": [20, 2] } ]",
-        ", \"zones\": [ { \"type\": \"ARCHER_ONLY\", \"from\": [0, 0], \"to\": [2, 9] } ]"
+        ", \"zones\": [ { \"type\": \"RANGED\", \"from\": [1], \"to\": [2, 2] } ]",
+        ", \"zones\": [ { \"type\": \"RANGED\", \"to\": [2, 2] } ]",
+        ", \"zones\": [ { \"type\": \"RANGED\", \"from\": [-1, 0], \"to\": [2, 2] } ]",
+        ", \"zones\": [ { \"type\": \"RANGED\", \"from\": [0, 0], \"to\": [20, 2] } ]",
+        ", \"zones\": [ { \"type\": \"RANGED\", \"from\": [0, 0], \"to\": [2, 9] } ]"
     })
     @DisplayName("Unknown type, missing or short corner, or a tile outside the map is rejected")
     void badZones(String zones) {

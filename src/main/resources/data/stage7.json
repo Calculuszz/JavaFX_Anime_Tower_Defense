@@ -19,15 +19,17 @@
     { "groups": [ { "type": "TANK", "count": 11, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 11, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "BOSS", "count": 2, "interval": 4.50, "delay": 4.0, "path": 0 }, { "type": "FLYING", "count": 13, "interval": 0.80, "delay": 3.0, "path": 2 } ] }
   ],
   "zones": [
-    { "type": "SWORDSMAN_ONLY", "from": [17, 3], "to": [18, 3] },
-    { "type": "SWORDSMAN_ONLY", "from": [9, 4], "to": [9, 4] },
-    { "type": "SWORDSMAN_ONLY", "from": [16, 5], "to": [16, 5] },
-    { "type": "SWORDSMAN_ONLY", "from": [18, 5], "to": [18, 5] },
-    { "type": "ARCHER_ONLY", "from": [7, 4], "to": [7, 4] },
-    { "type": "ARCHER_ONLY", "from": [10, 4], "to": [12, 4] },
-    { "type": "ARCHER_ONLY", "from": [14, 5], "to": [15, 5] },
-    { "type": "ARCHER_ONLY", "from": [6, 6], "to": [6, 6] },
-    { "type": "ARCHER_ONLY", "from": [9, 6], "to": [9, 6] },
-    { "type": "ARCHER_ONLY", "from": [18, 6], "to": [18, 6] }
+    { "type": "MELEE", "from": [19, 3], "to": [19, 3] },
+    { "type": "MELEE", "from": [7, 4], "to": [7, 4] },
+    { "type": "MELEE", "from": [10, 4], "to": [11, 4] },
+    { "type": "MELEE", "from": [15, 5], "to": [15, 5] },
+    { "type": "MELEE", "from": [19, 5], "to": [19, 5] },
+    { "type": "MELEE", "from": [9, 6], "to": [9, 6] },
+    { "type": "RANGED", "from": [16, 2], "to": [18, 2] },
+    { "type": "RANGED", "from": [6, 3], "to": [7, 3] },
+    { "type": "RANGED", "from": [6, 4], "to": [6, 4] },
+    { "type": "RANGED", "from": [7, 6], "to": [7, 6] },
+    { "type": "RANGED", "from": [9, 7], "to": [9, 7] },
+    { "type": "RANGED", "from": [11, 7], "to": [12, 7] }
   ]
 }

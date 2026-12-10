@@ -5,11 +5,11 @@ package animetd.data;
  * corners are included, and they may be given in any order.
  *
  * <pre>
- * { "type": "SWORDSMAN_ONLY", "from": [2, 2], "to": [4, 3] }
+ * { "type": "MELEE", "from": [2, 2], "to": [4, 3] }
  *
  *        col 2  3  4
- * row 2:     S  S  S      6 tiles: columns 2..4, rows 2..3
- * row 3:     S  S  S
+ * row 2:     M  M  M      6 tiles: columns 2..4, rows 2..3
+ * row 3:     M  M  M
  * </pre>
  *
  * <p>Why tiles: the GUI and {@code placeUnit} both think in {@code (col, row)}, so a

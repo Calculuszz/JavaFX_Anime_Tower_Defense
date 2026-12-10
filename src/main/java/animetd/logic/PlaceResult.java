@@ -21,8 +21,8 @@ public enum PlaceResult {
     /** This unit's line already has as many units on the map as its limit allows. */
     LIMIT_REACHED,
     /**
-     * The tile is in a zone made for another line, e.g. an Archer on a
-     * {@link animetd.data.ZoneType#SWORDSMAN_ONLY} tile.
+     * The tile's zone does not take this unit (e.g. a Mage on a
+     * {@link animetd.data.ZoneType#MELEE} tile), or the stage has zones and the tile has none.
      */
     WRONG_ZONE
 }

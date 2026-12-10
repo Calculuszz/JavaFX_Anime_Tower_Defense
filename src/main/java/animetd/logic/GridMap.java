@@ -27,8 +27,10 @@ public final class GridMap {
 
     private final boolean[][] road = new boolean[Constants.MAP_ROWS][Constants.MAP_COLS];
     private final Unit[][] units = new Unit[Constants.MAP_ROWS][Constants.MAP_COLS];
-    /** Placement zone of each tile, {@code null} for "no zone" (every unit allowed). */
+    /** Placement zone of each tile, {@code null} for "no zone". */
     private final ZoneType[][] zones = new ZoneType[Constants.MAP_ROWS][Constants.MAP_COLS];
+    /** {@code true} once any zone is added: from then on, tiles without a zone are scenery. */
+    private boolean hasZones;
 
     /**
      * Creates the grid for a stage with one road.
@@ -85,6 +87,7 @@ public final class GridMap {
             for (int col = zone.minCol(); col <= zone.maxCol(); col++) {
                 if (isInside(col, row)) {
                     zones[row][col] = zone.type();
+                    hasZones = true;
                 }
             }
         }
@@ -102,17 +105,36 @@ public final class GridMap {
     }
 
     /**
-     * Returns whether the zone of a tile lets a unit of this line stand there. A tile
-     * without a zone lets every line in. Road and taken tiles are not checked here.
+     * Returns whether the map has any zone. A map without zones (like the test stages)
+     * lets every unit stand on every free tile, as before zones existed.
+     *
+     * @return {@code true} if at least one tile has a zone
+     */
+    public boolean hasZones() {
+        return hasZones;
+    }
+
+    /**
+     * Returns whether the zone of a tile lets a unit of this line stand there. Road and
+     * taken tiles are not checked here.
+     *
+     * <pre>
+     * map without zones          every tile    -> true
+     * map with zones, no zone    scenery tile  -> false
+     * map with zones, RANGED     Mage          -> true,  Swordsman -> false
+     * </pre>
      *
      * @param col  column
      * @param row  row
      * @param line the unit's line
-     * @return {@code true} if the tile has no zone or its zone allows the line
+     * @return {@code true} if the unit's line may stand on this tile
      */
     public boolean zoneAllows(int col, int row, UnitLine line) {
+        if (!hasZones) {
+            return true;
+        }
         ZoneType zone = getZone(col, row);
-        return zone == null || zone.allows(line);
+        return zone != null && zone.allows(line);
     }
 
     /**

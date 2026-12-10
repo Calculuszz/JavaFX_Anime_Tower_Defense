@@ -3,9 +3,7 @@ package animetd.logic;
 import animetd.data.StageData;
 import animetd.data.StageId;
 import animetd.data.StageLoader;
-import animetd.data.ZoneType;
 import animetd.entity.Unit;
-import animetd.entity.UnitLine;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
@@ -106,9 +104,10 @@ class FullStageTest {
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
                 UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
-                PlaceResult result = state.placeUnit(type, spot[0], spot[1]);
-                if (result == PlaceResult.OK || result == PlaceResult.LIMIT_REACHED) {
-                    next[0]++;   // placed, or this line is full: move on to the next spot
+                PlaceResult result = type == null ? PlaceResult.WRONG_ZONE
+                        : state.placeUnit(type, spot[0], spot[1]);
+                if (result != PlaceResult.NOT_ENOUGH_MONEY) {
+                    next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
             for (Unit u : state.getUnits()) {
@@ -156,9 +155,10 @@ class FullStageTest {
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
                 UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
-                PlaceResult result = state.placeUnit(type, spot[0], spot[1]);
-                if (result == PlaceResult.OK || result == PlaceResult.LIMIT_REACHED) {
-                    next[0]++;   // placed, or this line is full: move on to the next spot
+                PlaceResult result = type == null ? PlaceResult.WRONG_ZONE
+                        : state.placeUnit(type, spot[0], spot[1]);
+                if (result != PlaceResult.NOT_ENOUGH_MONEY) {
+                    next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
             for (Unit u : state.getUnits()) {
@@ -168,16 +168,22 @@ class FullStageTest {
     }
 
     /**
-     * Picks what the bot buys for a spot: its usual choice on a tile with no zone, or the
-     * zone's own line on a zone tile (a Swordsman on SWORDSMAN_ONLY, an Archer on
-     * ARCHER_ONLY), like a player who reads the map colours.
+     * Picks what the bot buys for a spot: its usual choice when the spot takes it (or the
+     * map has no zones), otherwise the first type of its recipe that the spot's zone
+     * takes, like a player who reads the map colours. Returns null for scenery.
      */
     private static UnitType typeForSpot(GameState state, int[] spot, UnitType usual) {
-        ZoneType zone = state.getZone(spot[0], spot[1]);
-        if (zone == null) {
+        if (state.canPlace(usual, spot[0], spot[1])) {
             return usual;
         }
-        return zone.getAllowedLine() == UnitLine.SWORDSMAN ? UnitType.SWORDSMAN : UnitType.ARCHER;
+        for (UnitType type : new UnitType[] {UnitType.MAGE, UnitType.ARCHER,
+                UnitType.SWORDSMAN, UnitType.SUPPORT}) {
+            if (state.canPlace(type, spot[0], spot[1])
+                    && state.getPlacedCount(type.getLine()) < state.getUnitLimit(type.getLine())) {
+                return type;
+            }
+        }
+        return null;
     }
 
     /** Free tiles next to a road, the ones with the most road tiles within 2 tiles first. */

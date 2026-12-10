@@ -66,9 +66,9 @@ class TeamTest {
         GameState state = new GameState(StageId.STAGE_1.load(), p.getTeam());
         assertEquals(List.of(UnitType.PALADIN, UnitType.ARCHER, UnitType.MAGE, UnitType.SUPPORT),
                 state.getTeamTypes());
-        assertEquals(PlaceResult.NOT_IN_TEAM, state.placeUnit(UnitType.SWORDSMAN, 0, 0));
+        assertEquals(PlaceResult.NOT_IN_TEAM, state.placeUnit(UnitType.SWORDSMAN, 3, 2));
         assertEquals(300, state.getMoney());
-        assertEquals(PlaceResult.OK, state.placeUnit(UnitType.PALADIN, 0, 0));
+        assertEquals(PlaceResult.OK, state.placeUnit(UnitType.PALADIN, 3, 2));
         assertEquals(300 - UnitType.PALADIN.getCost(), state.getMoney());
         assertThrows(IllegalArgumentException.class, () -> new GameState(StageId.STAGE_1.load(), null));
     }
@@ -77,8 +77,8 @@ class TeamTest {
     @DisplayName("The old constructor plays with the Common team")
     void defaultTeam() {
         GameState state = new GameState(StageId.STAGE_1.load());
-        assertEquals(PlaceResult.OK, state.placeUnit(UnitType.SWORDSMAN, 0, 0));
-        assertEquals(PlaceResult.NOT_IN_TEAM, state.placeUnit(UnitType.GODDESS, 1, 0));
+        assertEquals(PlaceResult.OK, state.placeUnit(UnitType.SWORDSMAN, 3, 2));
+        assertEquals(PlaceResult.NOT_IN_TEAM, state.placeUnit(UnitType.GODDESS, 4, 2));
     }
 
     @Test
