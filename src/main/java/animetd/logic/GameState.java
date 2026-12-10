@@ -258,7 +258,7 @@ public class GameState implements GameStateView {
      *
      * <pre>
      * placeUnit(ARCHER, 5, 2) with 300 money:
-     *   Archers on the map 0 < limit 7         ok
+     *   Archers on the map 0 < limit 5         ok
      *   tile is not road and inside the map    ok
      *   tile has no zone, or ARCHER_ONLY       ok
      *   tile is empty                          ok

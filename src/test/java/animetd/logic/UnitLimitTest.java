@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests the per-line placement limit: Swordsman 7, Archer 7, Mage 3, Support 2.
+ * Tests the per-line placement limit: Swordsman 5, Archer 5, Mage 3, Support 2.
  * Uses the empty stage, whose road runs along row 4, so rows 0 to 2 are free.
  */
 class UnitLimitTest {
@@ -26,8 +26,8 @@ class UnitLimitTest {
     @DisplayName("Each line has the agreed limit")
     void limits() {
         GameState state = new GameState();
-        assertEquals(7, state.getUnitLimit(UnitLine.SWORDSMAN));
-        assertEquals(7, state.getUnitLimit(UnitLine.ARCHER));
+        assertEquals(5, state.getUnitLimit(UnitLine.SWORDSMAN));
+        assertEquals(5, state.getUnitLimit(UnitLine.ARCHER));
         assertEquals(3, state.getUnitLimit(UnitLine.MAGE));
         assertEquals(2, state.getUnitLimit(UnitLine.SUPPORT));
     }
@@ -83,13 +83,13 @@ class UnitLimitTest {
     }
 
     @Test
-    @DisplayName("7 Swordsmen fit, the 8th is refused")
-    void eighthSwordsmanRefused() {
+    @DisplayName("5 Swordsmen fit, the 6th is refused")
+    void sixthSwordsmanRefused() {
         GameState state = richStage();
-        for (int col = 0; col < 7; col++) {
+        for (int col = 0; col < 5; col++) {
             assertEquals(PlaceResult.OK, state.placeUnit(UnitType.SWORDSMAN, col, 1));
         }
-        assertEquals(PlaceResult.LIMIT_REACHED, state.placeUnit(UnitType.SWORDSMAN, 7, 1));
+        assertEquals(PlaceResult.LIMIT_REACHED, state.placeUnit(UnitType.SWORDSMAN, 5, 1));
     }
 
     @Test
