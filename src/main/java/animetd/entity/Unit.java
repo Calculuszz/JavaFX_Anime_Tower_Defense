@@ -22,15 +22,18 @@ import java.util.List;
  */
 public abstract class Unit extends Entity implements Attacker, Upgradable, SkillUser {
 
-    /** Highest level a unit can reach. */
-    public static final int MAX_LEVEL = 3;
+    /** Highest level (stars) a unit can reach. At this level it may pick a {@link UnitPath}. */
+    public static final int MAX_LEVEL = 5;
     /** Damage is multiplied by this on every upgrade. */
-    public static final double UPGRADE_DAMAGE_MULTIPLIER = 1.5;
+    public static final double UPGRADE_DAMAGE_MULTIPLIER = 1.3;
     /** Range is multiplied by this on every upgrade. */
     public static final double UPGRADE_RANGE_MULTIPLIER = 1.1;
+    /** Each upgrade costs this many times the one before; the first costs the unit's price. */
+    public static final double UPGRADE_COST_MULTIPLIER = 1.5;
 
     private final int cost;
-    private final double cooldown;
+    private double cooldown;
+    private UnitPath path;
     private final double skillCooldown;
     private final Rarity rarity;
     private final UnitType type;
@@ -226,13 +229,14 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
     }
 
     /**
-     * Returns the cost of the next upgrade: the unit's price times its current level.
+     * Returns the cost of the next upgrade: the unit's price, then x1.5 for every level
+     * already gained, rounded. A unit that costs 100 pays 100, 150, 225, 338 (total 813).
      *
-     * @return upgrade cost, for example 100 then 200 for a unit that costs 100
+     * @return upgrade cost for going from the current level to the next one
      */
     @Override
     public int getUpgradeCost() {
-        return cost * level;
+        return (int) Math.round(cost * Math.pow(UPGRADE_COST_MULTIPLIER, level - 1));
     }
 
     @Override
@@ -244,6 +248,48 @@ public abstract class Unit extends Entity implements Attacker, Upgradable, Skill
         level++;
         damage = (int) Math.round(damage * UPGRADE_DAMAGE_MULTIPLIER);
         range = range * UPGRADE_RANGE_MULTIPLIER;
+    }
+
+    // ----- Path (picked once at max level) -----
+
+    /**
+     * Returns whether this unit may pick a path now: it is at {@value #MAX_LEVEL} stars and
+     * has not picked one yet.
+     *
+     * @return {@code true} if {@link #choosePath(UnitPath)} may be called
+     */
+    public boolean canChoosePath() {
+        return level == MAX_LEVEL && path == null;
+    }
+
+    /**
+     * Picks a path for good and applies its multipliers once. It is free. Example: an
+     * Archer with damage 43 that picks {@link UnitPath#POWER} gets damage 65.
+     *
+     * @param chosen the path to take
+     * @throws IllegalArgumentException if {@code chosen} is null
+     * @throws IllegalStateException    if {@link #canChoosePath()} is {@code false}
+     */
+    public void choosePath(UnitPath chosen) {
+        if (chosen == null) {
+            throw new IllegalArgumentException("path must not be null");
+        }
+        if (!canChoosePath()) {
+            throw new IllegalStateException("a path needs max level and no earlier path");
+        }
+        path = chosen;
+        damage = (int) Math.round(damage * chosen.getDamageMultiplier());
+        range = range * chosen.getRangeMultiplier();
+        cooldown = cooldown * chosen.getCooldownMultiplier();
+    }
+
+    /**
+     * Returns the path this unit picked.
+     *
+     * @return the path, or {@code null} if none was picked yet
+     */
+    public UnitPath getPath() {
+        return path;
     }
 
     /**

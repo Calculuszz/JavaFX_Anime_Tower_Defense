@@ -4,6 +4,7 @@ import animetd.data.StageData;
 import animetd.data.StageId;
 import animetd.data.StageLoader;
 import animetd.entity.Unit;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
@@ -161,8 +162,13 @@ class FullStageTest {
                     next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
+            // Keep enough money for the next unit, so cheap upgrades do not starve buying.
+            int reserve = next[0] < spots.size() ? buyOrder[next[0] % buyOrder.length].getCost() : 0;
             for (Unit u : state.getUnits()) {
-                state.upgradeUnit(u);
+                if (state.getMoney() - u.getUpgradeCost() >= reserve) {
+                    state.upgradeUnit(u);
+                }
+                state.choosePath(u, UnitPath.POWER);   // free at max stars, false before
             }
         });
     }

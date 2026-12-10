@@ -14,6 +14,7 @@ import animetd.entity.Support;
 import animetd.entity.Swordsman;
 import animetd.entity.Unit;
 import animetd.entity.UnitLine;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.entity.effect.BurnEffect;
 import animetd.entity.effect.SlowEffect;
@@ -146,6 +147,7 @@ public class GameScene extends BaseScene {
     private Label inspectorStats;
     private Label inspectorSkill;
     private Button upgradeBtn;
+    private HBox pathBox;
     private Button targetBtn;
     private Button sellBtn;
     private Label hintLabel;
@@ -311,7 +313,23 @@ public class GameScene extends BaseScene {
         HBox inspectorBtns = new HBox(8, upgradeBtn, targetBtn, sellBtn);
         inspectorBtns.setAlignment(Pos.CENTER_LEFT);
 
-        inspectorBox = new VBox(5, inspectorTitle, inspectorStats, inspectorSkill, inspectorBtns);
+        // One button per UnitPath, shown only when the selected unit is at max stars and
+        // has not picked a path. Looping over values() means a new path needs no GUI change.
+        Label pathLabel = new Label("Choose a path (free):");
+        pathLabel.setStyle("-fx-text-fill: #ffe285; -fx-font-size: 12px; -fx-font-weight: bold;");
+        pathBox = new HBox(8, pathLabel);
+        pathBox.setAlignment(Pos.CENTER_LEFT);
+        for (UnitPath path : UnitPath.values()) {
+            Button b = new Button(path.getDisplayName());
+            b.getStyleClass().add("gold-button");
+            b.setStyle("-fx-padding: 5 12; -fx-font-size: 12px;");
+            b.setOnAction(e -> chooseSelectedPath(path));
+            pathBox.getChildren().add(b);
+        }
+        pathBox.setVisible(false);
+        pathBox.setManaged(false);
+
+        inspectorBox = new VBox(5, inspectorTitle, inspectorStats, inspectorSkill, inspectorBtns, pathBox);
         inspectorBox.setPrefWidth(460);
         inspectorBox.setAlignment(Pos.CENTER_LEFT);
         inspectorBox.setVisible(false);
@@ -695,8 +713,11 @@ public class GameScene extends BaseScene {
         String name = selectedUnit.getType() != null
                 ? selectedUnit.getType().getDisplayName()
                 : selectedUnit.getClass().getSimpleName();
-        inspectorTitle.setText(name + "  [" + selectedUnit.getRarity() + "]  Lv."
-                + selectedUnit.getLevel() + "/" + Unit.MAX_LEVEL);
+        String stars = "★".repeat(selectedUnit.getLevel())
+                + "☆".repeat(Unit.MAX_LEVEL - selectedUnit.getLevel());
+        String pathText = selectedUnit.getPath() != null
+                ? "  · " + selectedUnit.getPath().getDisplayName() : "";
+        inspectorTitle.setText(name + "  [" + selectedUnit.getRarity() + "]  " + stars + pathText);
         inspectorStats.setText(String.format("DMG: %d (x%.2f)  |  Range: %.0f  |  Hits Air: %s",
                 selectedUnit.getDamage(), selectedUnit.getBuffMultiplier(),
                 selectedUnit.getRange(), selectedUnit.canHitFlying() ? "Yes" : "No"));
@@ -712,6 +733,9 @@ public class GameScene extends BaseScene {
             upgradeBtn.setText("MAX LEVEL");
             upgradeBtn.setDisable(true);
         }
+        boolean choosing = selectedUnit.canChoosePath();
+        pathBox.setVisible(choosing);
+        pathBox.setManaged(choosing);
         targetBtn.setText("Target: " + selectedUnit.getTargetMode());
         sellBtn.setText("Sell (+" + selectedUnit.getSellValue() + ")");
     }
@@ -733,8 +757,26 @@ public class GameScene extends BaseScene {
             floatingTexts.add(new FloatingText(selectedUnit.getX(), selectedUnit.getY() - 28,
                     "LV " + selectedUnit.getLevel() + "!", Color.web("#ffe066")));
             refreshInspector();
+            if (selectedUnit.canChoosePath()) {
+                showToast("MAX stars! Choose a path below.");
+            }
         } else {
             showToast("Cannot upgrade right now!");
+        }
+    }
+
+    private void chooseSelectedPath(UnitPath path) {
+        if (selectedUnit == null || gameState.getStatus() != GameStatus.RUNNING) {
+            return;
+        }
+        if (gameState.choosePath(selectedUnit, path)) {
+            ringEffects.add(new RingEffect(selectedUnit.getX(), selectedUnit.getY(),
+                    Color.web("#ff9de2"), 72, 0.5, true));
+            floatingTexts.add(new FloatingText(selectedUnit.getX(), selectedUnit.getY() - 28,
+                    path.getDisplayName().toUpperCase() + "!", Color.web("#ff9de2")));
+            refreshInspector();
+        } else {
+            showToast("Cannot choose a path right now!");
         }
     }
 

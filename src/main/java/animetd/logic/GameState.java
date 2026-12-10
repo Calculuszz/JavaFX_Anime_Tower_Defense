@@ -11,6 +11,7 @@ import animetd.entity.SkillUser;
 import animetd.entity.TargetMode;
 import animetd.entity.Unit;
 import animetd.entity.UnitLine;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 
@@ -320,8 +321,9 @@ public class GameState implements GameStateView {
     }
 
     /**
-     * Upgrades a unit if it is not at max level and the player can pay. Example: a level 1
-     * Swordsman costs 100 to upgrade, level 2 costs 200, level 3 cannot be upgraded.
+     * Upgrades a unit if it is not at max level and the player can pay. Example: a
+     * Swordsman (price 100) pays 100, 150, 225, 338 to go from 1 to 5 stars; at 5 stars it
+     * cannot be upgraded and picks a path with {@link #choosePath(Unit, UnitPath)} instead.
      *
      * @param unit the unit to upgrade
      * @return {@code true} if upgraded, {@code false} if not on this map, at max level,
@@ -334,6 +336,22 @@ public class GameState implements GameStateView {
         }
         economy.spend(unit.getUpgradeCost());   // read the cost before upgrade() raises it
         unit.upgrade();
+        return true;
+    }
+
+    /**
+     * Gives a max-level unit its path. Free: no money is checked or spent.
+     *
+     * @param unit the unit on this map
+     * @param path the path to take
+     * @return {@code true} if picked, {@code false} if the unit is not on this map, the
+     *         path is null, or the unit cannot pick a path (below max level or picked already)
+     */
+    public boolean choosePath(Unit unit, UnitPath path) {
+        if (unit == null || path == null || !units.contains(unit) || !unit.canChoosePath()) {
+            return false;
+        }
+        unit.choosePath(path);
         return true;
     }
 

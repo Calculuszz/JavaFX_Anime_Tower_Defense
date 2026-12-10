@@ -4,6 +4,7 @@ import animetd.entity.Archer;
 import animetd.entity.NormalEnemy;
 import animetd.entity.Swordsman;
 import animetd.entity.Unit;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
@@ -80,18 +81,41 @@ class PlayerActionsTest {
     }
 
     @Test
-    @DisplayName("Upgrade costs 100 then 200 for a Swordsman, then max level says no")
+    @DisplayName("Upgrade costs 100, 150, 225, 338 for a Swordsman, then max level says no")
     void upgrade() {
-        GameState state = stageWithMoney(100 + 100 + 200 + 50);   // buy + two upgrades + 50
-        state.placeUnit(UnitType.SWORDSMAN, 0, 0);                  // 450 - 100 = 350
+        GameState state = stageWithMoney(100 + 100 + 150 + 225 + 338 + 50);  // buy + 4 upgrades + 50
+        state.placeUnit(UnitType.SWORDSMAN, 0, 0);
         Unit sword = state.getUnitAt(0, 0);
-        assertTrue(state.upgradeUnit(sword));                       // 350 - 100 = 250
-        assertEquals(250, state.getMoney());
-        assertTrue(state.upgradeUnit(sword));                       // 250 - 200 = 50
+        int[] costs = {100, 150, 225, 338};
+        int money = state.getMoney();
+        for (int cost : costs) {
+            assertTrue(state.upgradeUnit(sword));
+            money -= cost;
+            assertEquals(money, state.getMoney());
+        }
         assertEquals(50, state.getMoney());
         assertEquals(Unit.MAX_LEVEL, sword.getLevel());
         assertFalse(state.upgradeUnit(sword));
         assertEquals(50, state.getMoney());
+    }
+
+    @Test
+    @DisplayName("Choosing a path is free, needs max stars and works only once")
+    void choosePath() {
+        GameState state = stageWithMoney(100 + 100 + 150 + 225 + 338);
+        state.placeUnit(UnitType.SWORDSMAN, 0, 0);
+        Unit sword = state.getUnitAt(0, 0);
+        assertFalse(state.choosePath(sword, UnitPath.POWER));     // still 1 star
+        while (state.upgradeUnit(sword)) {
+            // upgrade to max stars, money runs out exactly
+        }
+        assertEquals(0, state.getMoney());
+        assertTrue(state.choosePath(sword, UnitPath.POWER));      // free with 0 money
+        assertEquals(UnitPath.POWER, sword.getPath());
+        assertEquals(0, state.getMoney());
+        assertFalse(state.choosePath(sword, UnitPath.RANGE));     // only once
+        assertFalse(state.choosePath(sword, null));
+        assertFalse(state.choosePath(new Swordsman(0, 0), UnitPath.POWER));   // not placed
     }
 
     @Test
