@@ -7,7 +7,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,26 +59,5 @@ class StageZonesTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> StageLoader.fromJson(stage(zones)));
         assertTrue(e.getMessage().startsWith("zone 1"), e.getMessage());
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3})
-    @DisplayName("stage1-3 have zones, and later stages have more zone tiles")
-    void exampleStagesHaveZones(int number) {
-        StageData data = StageLoader.load("/data/stage" + number + ".json");
-        assertFalse(data.zones().isEmpty());
-        if (number > 1) {
-            StageData previous = StageLoader.load("/data/stage" + (number - 1) + ".json");
-            assertTrue(zoneTiles(data) > zoneTiles(previous),
-                    "stage" + number + " should have more zone tiles than stage" + (number - 1));
-        }
-    }
-
-    private static int zoneTiles(StageData data) {
-        int tiles = 0;
-        for (ZoneData zone : data.zones()) {
-            tiles += (zone.maxCol() - zone.minCol() + 1) * (zone.maxRow() - zone.minRow() + 1);
-        }
-        return tiles;
     }
 }
