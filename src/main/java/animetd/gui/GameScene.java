@@ -3,6 +3,7 @@ package animetd.gui;
 import animetd.data.PlayerProfile;
 import animetd.data.StageData;
 import animetd.data.StageId;
+import animetd.data.ZoneType;
 import animetd.entity.Archer;
 import animetd.entity.BossEnemy;
 import animetd.entity.Enemy;
@@ -407,6 +408,12 @@ public class GameScene extends BaseScene {
             case OCCUPIED -> showToast("That tile is already occupied!");
             case NOT_BUILDABLE -> showToast("Cannot deploy on the road!");
             case NOT_IN_TEAM -> showToast("Unit is not in your active team!");
+            case LIMIT_REACHED -> showToast(placingType.getLine() + " limit reached ("
+                    + gameState.getUnitLimit(placingType.getLine()) + ")!");
+            case WRONG_ZONE -> {
+                ZoneType zone = gameState.getZone(col, row);
+                showToast(zone == ZoneType.SWORDSMAN_ONLY ? "Swordsman only zone!" : "Archer only zone!");
+            }
         }
     }
 
@@ -1263,6 +1270,9 @@ public class GameScene extends BaseScene {
         // Layer 2: Stylized stage roads
         drawPaths(gc);
 
+        // Layer 2b: Class-only placement zones (brighter while holding a unit)
+        drawZones(gc);
+
         // Layer 3: Placement grid & selected unit range
         if (placingType != null) {
             drawPlacementOverlay(gc);
@@ -1636,6 +1646,32 @@ public class GameScene extends BaseScene {
                 new double[]{y - 12, y, y + 12, y}, 4);
     }
 
+    /**
+     * Tints every zone tile: blue for Swordsman only, orange for Archer only, with a
+     * small letter in the corner. Brighter while the player is holding a unit.
+     */
+    private void drawZones(GraphicsContext gc) {
+        double alpha = placingType != null ? 0.32 : 0.16;
+        double t = Constants.TILE_SIZE;
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                ZoneType zone = gameState.getZone(c, r);
+                if (zone == null) {
+                    continue;
+                }
+                boolean sword = zone == ZoneType.SWORDSMAN_ONLY;
+                Color base = sword ? Color.rgb(80, 150, 255) : Color.rgb(255, 170, 60);
+                gc.setFill(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha));
+                gc.fillRect(c * t + 1, r * t + 1, t - 2, t - 2);
+                gc.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha + 0.3));
+                gc.setLineWidth(1.5);
+                gc.strokeRect(c * t + 2, r * t + 2, t - 4, t - 4);
+                gc.setFill(Color.color(1, 1, 1, alpha + 0.4));
+                gc.fillText(sword ? "S" : "A", c * t + 6, r * t + 16);
+            }
+        }
+    }
+
     private void drawPlacementOverlay(GraphicsContext gc) {
         gc.setStroke(Color.rgb(255, 255, 255, 0.12));
         gc.setLineWidth(1);
@@ -1648,7 +1684,7 @@ public class GameScene extends BaseScene {
 
         if (hoverCol >= 0 && hoverCol < Constants.MAP_COLS
                 && hoverRow >= 0 && hoverRow < Constants.MAP_ROWS) {
-            boolean valid = gameState.canPlace(hoverCol, hoverRow)
+            boolean valid = gameState.canPlace(placingType, hoverCol, hoverRow)
                     && gameState.getMoney() >= placingType.getCost();
             double tx = hoverCol * Constants.TILE_SIZE;
             double ty = hoverRow * Constants.TILE_SIZE;
