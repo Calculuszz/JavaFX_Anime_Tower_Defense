@@ -12,6 +12,8 @@ import java.util.List;
  */
 public class Swordsman extends Unit {
 
+    /** How many of this line can stand on the map at the same time. */
+    public static final int MAX_COUNT = 5;
     /** Price. */
     public static final int COST = 100;
     /** Damage per hit. */

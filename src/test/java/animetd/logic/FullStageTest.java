@@ -4,6 +4,7 @@ import animetd.data.StageData;
 import animetd.data.StageId;
 import animetd.data.StageLoader;
 import animetd.entity.Unit;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
@@ -103,9 +104,11 @@ class FullStageTest {
             // Buy a unit on the next free spot when possible, otherwise upgrade the cheapest.
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
-                UnitType type = buyOrder[next[0] % buyOrder.length];
-                if (state.placeUnit(type, spot[0], spot[1]) == PlaceResult.OK) {
-                    next[0]++;
+                UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
+                PlaceResult result = type == null ? PlaceResult.WRONG_ZONE
+                        : state.placeUnit(type, spot[0], spot[1]);
+                if (result != PlaceResult.NOT_ENOUGH_MONEY) {
+                    next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
             for (Unit u : state.getUnits()) {
@@ -152,15 +155,41 @@ class FullStageTest {
         return playToEnd(state, () -> {
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
-                UnitType type = buyOrder[next[0] % buyOrder.length];
-                if (state.placeUnit(type, spot[0], spot[1]) == PlaceResult.OK) {
-                    next[0]++;
+                UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
+                PlaceResult result = type == null ? PlaceResult.WRONG_ZONE
+                        : state.placeUnit(type, spot[0], spot[1]);
+                if (result != PlaceResult.NOT_ENOUGH_MONEY) {
+                    next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
+            // Keep enough money for the next unit, so cheap upgrades do not starve buying.
+            int reserve = next[0] < spots.size() ? buyOrder[next[0] % buyOrder.length].getCost() : 0;
             for (Unit u : state.getUnits()) {
-                state.upgradeUnit(u);
+                if (state.getMoney() - u.getUpgradeCost() >= reserve) {
+                    state.upgradeUnit(u);
+                }
+                state.choosePath(u, UnitPath.POWER);   // free at max stars, false before
             }
         });
+    }
+
+    /**
+     * Picks what the bot buys for a spot: its usual choice when the spot takes it (or the
+     * map has no zones), otherwise the first type of its recipe that the spot's zone
+     * takes, like a player who reads the map colours. Returns null for scenery.
+     */
+    private static UnitType typeForSpot(GameState state, int[] spot, UnitType usual) {
+        if (state.canPlace(usual, spot[0], spot[1])) {
+            return usual;
+        }
+        for (UnitType type : new UnitType[] {UnitType.MAGE, UnitType.ARCHER,
+                UnitType.SWORDSMAN, UnitType.SUPPORT}) {
+            if (state.canPlace(type, spot[0], spot[1])
+                    && state.getPlacedCount(type.getLine()) < state.getUnitLimit(type.getLine())) {
+                return type;
+            }
+        }
+        return null;
     }
 
     /** Free tiles next to a road, the ones with the most road tiles within 2 tiles first. */

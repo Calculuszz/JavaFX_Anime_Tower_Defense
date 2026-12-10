@@ -17,5 +17,12 @@ public enum PlaceResult {
     /** Another unit already stands on the tile. */
     OCCUPIED,
     /** The unit type is not in the team brought into this stage. */
-    NOT_IN_TEAM
+    NOT_IN_TEAM,
+    /** This unit's line already has as many units on the map as its limit allows. */
+    LIMIT_REACHED,
+    /**
+     * The tile's zone does not take this unit (e.g. a Mage on a
+     * {@link animetd.data.ZoneType#MELEE} tile), or the stage has zones and the tile has none.
+     */
+    WRONG_ZONE
 }

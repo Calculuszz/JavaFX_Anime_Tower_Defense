@@ -1,5 +1,6 @@
 package animetd.data;
 
+import animetd.util.Constants;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
@@ -24,6 +25,9 @@ import java.util.List;
  * {@code null}). Checking here stops the game at load time with a clear message such as
  * {@code "wave 3 group 1: count must be at least 1"}, instead of a strange crash in the
  * middle of a wave.</p>
+ *
+ * <p><b>Zones.</b> The optional {@code "zones"} list holds rectangles in tiles (see
+ * {@link ZoneData}). Each must have a known type and both corners inside the map.</p>
  */
 public final class StageLoader {
 
@@ -36,7 +40,7 @@ public final class StageLoader {
      * only ever sees one format.
      */
     private record RawStage(String name, int startMoney, double[][] path, List<double[][]> paths,
-                            List<WaveData> waves) {
+                            List<WaveData> waves, List<ZoneData> zones) {
     }
 
     private StageLoader() {
@@ -105,7 +109,8 @@ public final class StageLoader {
             paths.add(raw.path());
         }
         String name = raw.name() == null ? "Unnamed stage" : raw.name();
-        return new StageData(name, raw.startMoney(), List.copyOf(paths), raw.waves());
+        List<ZoneData> zones = raw.zones() == null ? List.of() : raw.zones();
+        return new StageData(name, raw.startMoney(), List.copyOf(paths), raw.waves(), zones);
     }
 
     private static void validate(StageData data) {
@@ -131,6 +136,25 @@ public final class StageLoader {
             for (int g = 0; g < wave.groups().size(); g++) {
                 validateGroup(wave.groups().get(g), where + " group " + (g + 1),
                         data.paths().size());
+            }
+        }
+        for (int z = 0; z < data.zones().size(); z++) {
+            validateZone(data.zones().get(z), "zone " + (z + 1));
+        }
+    }
+
+    private static void validateZone(ZoneData zone, String where) {
+        if (zone == null || zone.type() == null) {
+            throw new IllegalArgumentException(where + ": unknown or missing zone type");
+        }
+        for (int[] corner : new int[][] {zone.from(), zone.to()}) {
+            if (corner == null || corner.length != 2) {
+                throw new IllegalArgumentException(where + ": from and to must be [col, row]");
+            }
+            if (corner[0] < 0 || corner[0] >= Constants.MAP_COLS
+                    || corner[1] < 0 || corner[1] >= Constants.MAP_ROWS) {
+                throw new IllegalArgumentException(where + ": tile " + corner[0] + "," + corner[1]
+                        + " is outside the map");
             }
         }
     }

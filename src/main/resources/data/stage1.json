@@ -34,5 +34,27 @@
     { "groups": [ { "type": "BOSS", "count": 1, "interval": 0 },
                   { "type": "NORMAL", "count": 10, "interval": 1.0, "delay": 3 },
                   { "type": "TANK", "count": 3, "interval": 3.0, "delay": 6 } ] }
+  ],
+  "zones": [
+    { "type": "MELEE", "from": [3, 2], "to": [4, 2] },
+    { "type": "MELEE", "from": [4, 3], "to": [4, 3] },
+    { "type": "MELEE", "from": [14, 3], "to": [15, 3] },
+    { "type": "MELEE", "from": [6, 4], "to": [6, 4] },
+    { "type": "MELEE", "from": [12, 4], "to": [12, 4] },
+    { "type": "MELEE", "from": [14, 4], "to": [14, 4] },
+    { "type": "MELEE", "from": [6, 5], "to": [6, 5] },
+    { "type": "MELEE", "from": [12, 5], "to": [12, 5] },
+    { "type": "RANGED", "from": [2, 0], "to": [4, 0] },
+    { "type": "RANGED", "from": [15, 1], "to": [15, 1] },
+    { "type": "RANGED", "from": [3, 3], "to": [3, 3] },
+    { "type": "RANGED", "from": [6, 3], "to": [6, 3] },
+    { "type": "RANGED", "from": [4, 4], "to": [4, 4] },
+    { "type": "RANGED", "from": [7, 4], "to": [7, 4] },
+    { "type": "RANGED", "from": [11, 4], "to": [11, 4] },
+    { "type": "RANGED", "from": [15, 4], "to": [15, 4] },
+    { "type": "RANGED", "from": [7, 5], "to": [7, 5] },
+    { "type": "RANGED", "from": [11, 5], "to": [11, 5] },
+    { "type": "RANGED", "from": [7, 7], "to": [7, 7] },
+    { "type": "RANGED", "from": [11, 7], "to": [11, 7] }
   ]
 }

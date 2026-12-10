@@ -13,6 +13,8 @@ import java.util.List;
  */
 public class Mage extends Unit {
 
+    /** How many of this line can stand on the map at the same time. */
+    public static final int MAX_COUNT = 3;
     /** Price. */
     public static final int COST = 180;
     /** Magic damage per hit. */

@@ -3,6 +3,7 @@ package animetd.gui;
 import animetd.data.PlayerProfile;
 import animetd.data.StageData;
 import animetd.data.StageId;
+import animetd.data.ZoneType;
 import animetd.entity.Archer;
 import animetd.entity.BossEnemy;
 import animetd.entity.Enemy;
@@ -13,6 +14,7 @@ import animetd.entity.Support;
 import animetd.entity.Swordsman;
 import animetd.entity.Unit;
 import animetd.entity.UnitLine;
+import animetd.entity.UnitPath;
 import animetd.entity.UnitType;
 import animetd.entity.effect.BurnEffect;
 import animetd.entity.effect.SlowEffect;
@@ -138,11 +140,14 @@ public class GameScene extends BaseScene {
     private Label dpCounterLabel;
     private final List<StackPane> unitCardNodes = new ArrayList<>();
     private final List<Label> unitCostLabels = new ArrayList<>();
+    /** "placed/limit" counter on each unit card, e.g. "2/3". */
+    private final List<Label> unitLimitLabels = new ArrayList<>();
     private VBox inspectorBox;
     private Label inspectorTitle;
     private Label inspectorStats;
     private Label inspectorSkill;
     private Button upgradeBtn;
+    private HBox pathBox;
     private Button targetBtn;
     private Button sellBtn;
     private Label hintLabel;
@@ -308,7 +313,23 @@ public class GameScene extends BaseScene {
         HBox inspectorBtns = new HBox(8, upgradeBtn, targetBtn, sellBtn);
         inspectorBtns.setAlignment(Pos.CENTER_LEFT);
 
-        inspectorBox = new VBox(5, inspectorTitle, inspectorStats, inspectorSkill, inspectorBtns);
+        // One button per UnitPath, shown only when the selected unit is at max stars and
+        // has not picked a path. Looping over values() means a new path needs no GUI change.
+        Label pathLabel = new Label("Choose a path (free):");
+        pathLabel.setStyle("-fx-text-fill: #ffe285; -fx-font-size: 12px; -fx-font-weight: bold;");
+        pathBox = new HBox(8, pathLabel);
+        pathBox.setAlignment(Pos.CENTER_LEFT);
+        for (UnitPath path : UnitPath.values()) {
+            Button b = new Button(path.getDisplayName());
+            b.getStyleClass().add("gold-button");
+            b.setStyle("-fx-padding: 5 12; -fx-font-size: 12px;");
+            b.setOnAction(e -> chooseSelectedPath(path));
+            pathBox.getChildren().add(b);
+        }
+        pathBox.setVisible(false);
+        pathBox.setManaged(false);
+
+        inspectorBox = new VBox(5, inspectorTitle, inspectorStats, inspectorSkill, inspectorBtns, pathBox);
         inspectorBox.setPrefWidth(460);
         inspectorBox.setAlignment(Pos.CENTER_LEFT);
         inspectorBox.setVisible(false);
@@ -407,6 +428,18 @@ public class GameScene extends BaseScene {
             case OCCUPIED -> showToast("That tile is already occupied!");
             case NOT_BUILDABLE -> showToast("Cannot deploy on the road!");
             case NOT_IN_TEAM -> showToast("Unit is not in your active team!");
+            case LIMIT_REACHED -> showToast(placingType.getLine() + " limit reached ("
+                    + gameState.getUnitLimit(placingType.getLine()) + ")!");
+            case WRONG_ZONE -> {
+                ZoneType zone = gameState.getZone(col, row);
+                if (zone == ZoneType.MELEE) {
+                    showToast("Melee zone: Swordsman / Support only!");
+                } else if (zone == ZoneType.RANGED) {
+                    showToast("Ranged zone: Archer / Mage / Support only!");
+                } else {
+                    showToast("Cannot deploy outside a zone!");
+                }
+            }
         }
     }
 
@@ -529,6 +562,7 @@ public class GameScene extends BaseScene {
         unitCardsBox.getChildren().clear();
         unitCardNodes.clear();
         unitCostLabels.clear();
+        unitLimitLabels.clear();
 
         List<UnitType> team = gameState.getTeamTypes();
         for (int i = 0; i < team.size(); i++) {
@@ -560,6 +594,10 @@ public class GameScene extends BaseScene {
             StackPane.setAlignment(costLabel, Pos.TOP_RIGHT);
             StackPane.setMargin(costLabel, new Insets(3, 3, 0, 0));
 
+            Label limitLabel = new Label();
+            StackPane.setAlignment(limitLabel, Pos.TOP_RIGHT);
+            StackPane.setMargin(limitLabel, new Insets(28, 3, 0, 0));
+
             Label nameLabel = new Label("[" + slotNum + "] " + type.getDisplayName());
             nameLabel.setMaxWidth(120);
             nameLabel.setAlignment(Pos.CENTER);
@@ -577,7 +615,7 @@ public class GameScene extends BaseScene {
             bottomStrip.setMouseTransparent(true);
             StackPane.setAlignment(bottomStrip, Pos.BOTTOM_CENTER);
 
-            card.getChildren().addAll(portrait, classBadge, costLabel, bottomStrip);
+            card.getChildren().addAll(portrait, classBadge, costLabel, limitLabel, bottomStrip);
 
             Tooltip tip = new Tooltip(buildUnitTooltip(type));
             tip.setShowDelay(javafx.util.Duration.millis(180));
@@ -590,6 +628,7 @@ public class GameScene extends BaseScene {
 
             unitCardNodes.add(card);
             unitCostLabels.add(costLabel);
+            unitLimitLabels.add(limitLabel);
             unitCardsBox.getChildren().add(card);
         }
     }
@@ -634,7 +673,16 @@ public class GameScene extends BaseScene {
             Label costLbl = unitCostLabels.get(i);
             UnitType type = team.get(i);
             boolean selected = (type == placingType);
-            boolean affordable = money >= type.getCost();
+            int placed = gameState.getPlacedCount(type.getLine());
+            int limit = gameState.getUnitLimit(type.getLine());
+            boolean full = placed >= limit;
+            boolean affordable = money >= type.getCost() && !full;
+
+            Label limitLbl = unitLimitLabels.get(i);
+            limitLbl.setText(placed + "/" + limit);
+            limitLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
+                    + "-fx-text-fill: " + (full ? "#ff6b81" : "#9effc4")
+                    + "; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 1 6;");
 
             card.setTranslateY(selected ? -8 : 0);
             card.setOpacity(affordable || selected ? 1.0 : 0.56);
@@ -643,7 +691,7 @@ public class GameScene extends BaseScene {
                     + "; -fx-border-width: " + (selected ? "3" : "2") + "; -fx-cursor: hand; "
                     + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 8, 0.25, 0, 3);");
             costLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
-                    + "-fx-text-fill: " + (affordable ? "#ffffff" : "#ff6b81")
+                    + "-fx-text-fill: " + (money >= type.getCost() ? "#ffffff" : "#ff6b81")
                     + "; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 1 7;");
         }
     }
@@ -665,8 +713,11 @@ public class GameScene extends BaseScene {
         String name = selectedUnit.getType() != null
                 ? selectedUnit.getType().getDisplayName()
                 : selectedUnit.getClass().getSimpleName();
-        inspectorTitle.setText(name + "  [" + selectedUnit.getRarity() + "]  Lv."
-                + selectedUnit.getLevel() + "/" + Unit.MAX_LEVEL);
+        String stars = "★".repeat(selectedUnit.getLevel())
+                + "☆".repeat(Unit.MAX_LEVEL - selectedUnit.getLevel());
+        String pathText = selectedUnit.getPath() != null
+                ? "  · " + selectedUnit.getPath().getDisplayName() : "";
+        inspectorTitle.setText(name + "  [" + selectedUnit.getRarity() + "]  " + stars + pathText);
         inspectorStats.setText(String.format("DMG: %d (x%.2f)  |  Range: %.0f  |  Hits Air: %s",
                 selectedUnit.getDamage(), selectedUnit.getBuffMultiplier(),
                 selectedUnit.getRange(), selectedUnit.canHitFlying() ? "Yes" : "No"));
@@ -682,6 +733,9 @@ public class GameScene extends BaseScene {
             upgradeBtn.setText("MAX LEVEL");
             upgradeBtn.setDisable(true);
         }
+        boolean choosing = selectedUnit.canChoosePath();
+        pathBox.setVisible(choosing);
+        pathBox.setManaged(choosing);
         targetBtn.setText("Target: " + selectedUnit.getTargetMode());
         sellBtn.setText("Sell (+" + selectedUnit.getSellValue() + ")");
     }
@@ -703,8 +757,26 @@ public class GameScene extends BaseScene {
             floatingTexts.add(new FloatingText(selectedUnit.getX(), selectedUnit.getY() - 28,
                     "LV " + selectedUnit.getLevel() + "!", Color.web("#ffe066")));
             refreshInspector();
+            if (selectedUnit.canChoosePath()) {
+                showToast("MAX stars! Choose a path below.");
+            }
         } else {
             showToast("Cannot upgrade right now!");
+        }
+    }
+
+    private void chooseSelectedPath(UnitPath path) {
+        if (selectedUnit == null || gameState.getStatus() != GameStatus.RUNNING) {
+            return;
+        }
+        if (gameState.choosePath(selectedUnit, path)) {
+            ringEffects.add(new RingEffect(selectedUnit.getX(), selectedUnit.getY(),
+                    Color.web("#ff9de2"), 72, 0.5, true));
+            floatingTexts.add(new FloatingText(selectedUnit.getX(), selectedUnit.getY() - 28,
+                    path.getDisplayName().toUpperCase() + "!", Color.web("#ff9de2")));
+            refreshInspector();
+        } else {
+            showToast("Cannot choose a path right now!");
         }
     }
 
@@ -1263,6 +1335,9 @@ public class GameScene extends BaseScene {
         // Layer 2: Stylized stage roads
         drawPaths(gc);
 
+        // Layer 2b: Class-only placement zones (brighter while holding a unit)
+        drawZones(gc);
+
         // Layer 3: Placement grid & selected unit range
         if (placingType != null) {
             drawPlacementOverlay(gc);
@@ -1636,6 +1711,41 @@ public class GameScene extends BaseScene {
                 new double[]{y - 12, y, y + 12, y}, 4);
     }
 
+    /**
+     * Tints the map by zone: blue for MELEE, orange for RANGED with a small letter in the
+     * corner, and darkens scenery tiles (no zone) on a stage that uses zones. Brighter while
+     * the player is holding a unit.
+     */
+    private void drawZones(GraphicsContext gc) {
+        if (!gameState.hasZones()) {
+            return;
+        }
+        boolean holding = placingType != null;
+        double alpha = holding ? 0.32 : 0.16;
+        double t = Constants.TILE_SIZE;
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                ZoneType zone = gameState.getZone(c, r);
+                if (zone == null) {
+                    if (holding && gameState.canPlace(c, r)) {   // scenery, not road
+                        gc.setFill(Color.rgb(0, 0, 0, 0.35));
+                        gc.fillRect(c * t, r * t, t, t);
+                    }
+                    continue;
+                }
+                boolean melee = zone == ZoneType.MELEE;
+                Color base = melee ? Color.rgb(80, 150, 255) : Color.rgb(255, 170, 60);
+                gc.setFill(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha));
+                gc.fillRect(c * t + 1, r * t + 1, t - 2, t - 2);
+                gc.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha + 0.3));
+                gc.setLineWidth(1.5);
+                gc.strokeRect(c * t + 2, r * t + 2, t - 4, t - 4);
+                gc.setFill(Color.color(1, 1, 1, alpha + 0.4));
+                gc.fillText(melee ? "M" : "R", c * t + 6, r * t + 16);
+            }
+        }
+    }
+
     private void drawPlacementOverlay(GraphicsContext gc) {
         gc.setStroke(Color.rgb(255, 255, 255, 0.12));
         gc.setLineWidth(1);
@@ -1648,8 +1758,10 @@ public class GameScene extends BaseScene {
 
         if (hoverCol >= 0 && hoverCol < Constants.MAP_COLS
                 && hoverRow >= 0 && hoverRow < Constants.MAP_ROWS) {
-            boolean valid = gameState.canPlace(hoverCol, hoverRow)
-                    && gameState.getMoney() >= placingType.getCost();
+            boolean valid = gameState.canPlace(placingType, hoverCol, hoverRow)
+                    && gameState.getMoney() >= placingType.getCost()
+                    && gameState.getPlacedCount(placingType.getLine())
+                        < gameState.getUnitLimit(placingType.getLine());
             double tx = hoverCol * Constants.TILE_SIZE;
             double ty = hoverRow * Constants.TILE_SIZE;
             double cx = GridMap.centerX(hoverCol);

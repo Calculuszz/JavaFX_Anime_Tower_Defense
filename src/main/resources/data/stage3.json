@@ -16,5 +16,26 @@
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 7, "interval": 1.00, "delay": 2.0, "path": 1 }, { "type": "SPLITTER", "count": 3, "interval": 2.20, "delay": 4.0, "path": 1 } ] },
     { "groups": [ { "type": "TANK", "count": 8, "interval": 1.60, "delay": 0.0, "path": 0 }, { "type": "FAST", "count": 14, "interval": 0.45, "delay": 2.0, "path": 1 }, { "type": "HEALER", "count": 2, "interval": 2.80, "delay": 3.0, "path": 1 }, { "type": "SHIELD", "count": 7, "interval": 1.00, "delay": 4.0, "path": 0 } ] },
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 7, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "BOSS", "count": 1, "interval": 4.50, "delay": 4.0, "path": 0 } ] }
+  ],
+  "zones": [
+    { "type": "MELEE", "from": [11, 2], "to": [12, 2] },
+    { "type": "MELEE", "from": [3, 3], "to": [3, 3] },
+    { "type": "MELEE", "from": [5, 3], "to": [5, 3] },
+    { "type": "MELEE", "from": [9, 3], "to": [9, 3] },
+    { "type": "MELEE", "from": [16, 3], "to": [16, 3] },
+    { "type": "MELEE", "from": [11, 4], "to": [11, 4] },
+    { "type": "MELEE", "from": [13, 4], "to": [13, 4] },
+    { "type": "MELEE", "from": [9, 5], "to": [9, 5] },
+    { "type": "RANGED", "from": [3, 2], "to": [3, 2] },
+    { "type": "RANGED", "from": [5, 2], "to": [5, 2] },
+    { "type": "RANGED", "from": [8, 2], "to": [8, 2] },
+    { "type": "RANGED", "from": [13, 2], "to": [13, 2] },
+    { "type": "RANGED", "from": [15, 2], "to": [16, 2] },
+    { "type": "RANGED", "from": [1, 5], "to": [1, 5] },
+    { "type": "RANGED", "from": [4, 5], "to": [4, 5] },
+    { "type": "RANGED", "from": [7, 5], "to": [7, 5] },
+    { "type": "RANGED", "from": [11, 5], "to": [11, 5] },
+    { "type": "RANGED", "from": [16, 5], "to": [16, 5] },
+    { "type": "RANGED", "from": [7, 6], "to": [7, 6] }
   ]
 }

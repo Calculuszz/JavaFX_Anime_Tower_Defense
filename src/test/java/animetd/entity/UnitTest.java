@@ -74,20 +74,78 @@ class UnitTest {
         }
 
         @Test
-        @DisplayName("Upgrading raises level, damage, range and cost until max level, then throws")
+        @DisplayName("Upgrading raises level, damage x1.3, range x1.1 and cost x1.5 up to 5 stars, then throws")
         void upgradeToMax() {
-            Unit sword = new Swordsman(0, 0);
-            assertEquals(Swordsman.COST, sword.getUpgradeCost());
-            sword.upgrade();
-            assertEquals(2, sword.getLevel());
-            assertEquals(45, sword.getDamage());
-            assertEquals(Swordsman.RANGE * 1.1, sword.getRange(), EPS);
-            assertEquals(Swordsman.COST * 2, sword.getUpgradeCost());
-            sword.upgrade();
+            Unit sword = new Swordsman(0, 0);                    // damage 30, price 100
+            int[] costs = {100, 150, 225, 338};                  // 337.5 rounds to 338
+            int[] damage = {39, 51, 66, 86};                     // x1.3 each time, rounded
+            for (int i = 0; i < costs.length; i++) {
+                assertEquals(costs[i], sword.getUpgradeCost());
+                sword.upgrade();
+                assertEquals(i + 2, sword.getLevel());
+                assertEquals(damage[i], sword.getDamage());
+            }
+            assertEquals(5, Unit.MAX_LEVEL);
             assertEquals(Unit.MAX_LEVEL, sword.getLevel());
-            assertEquals(68, sword.getDamage());                 // 45 * 1.5 = 67.5 -> 68
+            assertEquals(Swordsman.RANGE * Math.pow(1.1, 4), sword.getRange(), EPS);
             assertFalse(sword.canUpgrade());
             assertThrows(IllegalStateException.class, sword::upgrade);
+        }
+
+        private Unit maxed(Unit unit) {
+            while (unit.canUpgrade()) {
+                unit.upgrade();
+            }
+            return unit;
+        }
+
+        @Test
+        @DisplayName("A path can be picked only at max stars, only once")
+        void pathOnlyAtMaxOnce() {
+            Unit sword = new Swordsman(0, 0);
+            assertFalse(sword.canChoosePath());
+            assertThrows(IllegalStateException.class, () -> sword.choosePath(UnitPath.POWER));
+            maxed(sword);
+            assertTrue(sword.canChoosePath());
+            assertThrows(IllegalArgumentException.class, () -> sword.choosePath(null));
+            sword.choosePath(UnitPath.SPEED);
+            assertEquals(UnitPath.SPEED, sword.getPath());
+            assertFalse(sword.canChoosePath());
+            assertThrows(IllegalStateException.class, () -> sword.choosePath(UnitPath.POWER));
+        }
+
+        @Test
+        @DisplayName("POWER multiplies damage, SPEED cooldown, RANGE range; the others stay")
+        void pathMultipliers() {
+            Unit power = maxed(new Swordsman(0, 0));
+            Unit speed = maxed(new Swordsman(0, 0));
+            Unit range = maxed(new Swordsman(0, 0));
+            int dmg = power.getDamage();                         // 86
+            double rng = power.getRange();
+
+            power.choosePath(UnitPath.POWER);
+            assertEquals(129, power.getDamage());                // 86 * 1.5
+            assertEquals(rng, power.getRange(), EPS);
+            assertEquals(Swordsman.COOLDOWN, power.getCooldown(), EPS);
+
+            speed.choosePath(UnitPath.SPEED);
+            assertEquals(dmg, speed.getDamage());
+            assertEquals(Swordsman.COOLDOWN * 0.6, speed.getCooldown(), EPS);
+
+            range.choosePath(UnitPath.RANGE);
+            assertEquals(dmg, range.getDamage());
+            assertEquals(rng * 1.3, range.getRange(), EPS);
+        }
+
+        @Test
+        @DisplayName("SPEED path really attacks sooner: the new cooldown is used after a hit")
+        void speedPathAttacksSooner() {
+            Unit sword = maxed(new Swordsman(100, 0));
+            sword.choosePath(UnitPath.SPEED);
+            sword.attack(List.of(at(new TankEnemy(path), 100)));
+            assertFalse(sword.canAttack());
+            sword.update(Swordsman.COOLDOWN * 0.6);
+            assertTrue(sword.canAttack());
         }
 
         @Test

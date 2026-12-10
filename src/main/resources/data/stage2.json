@@ -15,5 +15,29 @@
     { "groups": [ { "type": "TANK", "count": 6, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 6, "interval": 1.00, "delay": 2.0, "path": 0 }, { "type": "SPLITTER", "count": 3, "interval": 2.20, "delay": 4.0, "path": 0 } ] },
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.60, "delay": 0.0, "path": 0 }, { "type": "FAST", "count": 12, "interval": 0.45, "delay": 2.0, "path": 0 }, { "type": "HEALER", "count": 2, "interval": 2.80, "delay": 3.0, "path": 0 }, { "type": "SHIELD", "count": 6, "interval": 1.00, "delay": 4.0, "path": 0 } ] },
     { "groups": [ { "type": "TANK", "count": 6, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 6, "interval": 1.20, "delay": 2.0, "path": 0 }, { "type": "BOSS", "count": 1, "interval": 4.50, "delay": 4.0, "path": 0 } ] }
+  ],
+  "zones": [
+    { "type": "MELEE", "from": [3, 2], "to": [3, 2] },
+    { "type": "MELEE", "from": [6, 2], "to": [6, 2] },
+    { "type": "MELEE", "from": [8, 2], "to": [9, 2] },
+    { "type": "MELEE", "from": [2, 3], "to": [2, 3] },
+    { "type": "MELEE", "from": [17, 4], "to": [17, 4] },
+    { "type": "MELEE", "from": [15, 5], "to": [15, 5] },
+    { "type": "MELEE", "from": [17, 5], "to": [17, 5] },
+    { "type": "MELEE", "from": [11, 6], "to": [11, 6] },
+    { "type": "MELEE", "from": [15, 6], "to": [15, 6] },
+    { "type": "RANGED", "from": [6, 0], "to": [6, 0] },
+    { "type": "RANGED", "from": [8, 0], "to": [8, 0] },
+    { "type": "RANGED", "from": [2, 2], "to": [2, 2] },
+    { "type": "RANGED", "from": [6, 3], "to": [6, 3] },
+    { "type": "RANGED", "from": [8, 3], "to": [8, 3] },
+    { "type": "RANGED", "from": [11, 3], "to": [11, 3] },
+    { "type": "RANGED", "from": [18, 4], "to": [18, 4] },
+    { "type": "RANGED", "from": [2, 5], "to": [2, 5] },
+    { "type": "RANGED", "from": [9, 5], "to": [9, 5] },
+    { "type": "RANGED", "from": [12, 5], "to": [12, 5] },
+    { "type": "RANGED", "from": [14, 5], "to": [14, 5] },
+    { "type": "RANGED", "from": [18, 5], "to": [18, 5] },
+    { "type": "RANGED", "from": [14, 6], "to": [14, 6] }
   ]
 }
