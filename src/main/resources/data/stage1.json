@@ -36,8 +36,7 @@
                   { "type": "TANK", "count": 3, "interval": 3.0, "delay": 6 } ] }
   ],
   "zones": [
-    { "type": "SWORDSMAN_ONLY", "from": [6, 5], "to": [6, 5] },
-    { "type": "SWORDSMAN_ONLY", "from": [12, 5], "to": [12, 5] },
-    { "type": "ARCHER_ONLY", "from": [3, 2], "to": [4, 3] }
+    { "type": "SWORDSMAN_ONLY", "from": [12, 4], "to": [12, 4] },
+    { "type": "ARCHER_ONLY", "from": [14, 4], "to": [14, 4] }
   ]
 }

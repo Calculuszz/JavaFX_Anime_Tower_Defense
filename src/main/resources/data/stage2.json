@@ -1,6 +1,6 @@
 {
   "name": "Sakura Shrine",
-  "startMoney": 440,
+  "startMoney": 320,
   "paths": [
     [[0, 288], [288, 288], [288, 96], [672, 96], [672, 480], [1056, 480], [1056, 224], [1280, 224]]
   ],
@@ -18,12 +18,8 @@
   ],
   "zones": [
     { "type": "SWORDSMAN_ONLY", "from": [5, 2], "to": [5, 2] },
-    { "type": "SWORDSMAN_ONLY", "from": [9, 2], "to": [9, 3] },
-    { "type": "SWORDSMAN_ONLY", "from": [11, 6], "to": [11, 6] },
-    { "type": "SWORDSMAN_ONLY", "from": [15, 5], "to": [15, 6] },
-    { "type": "SWORDSMAN_ONLY", "from": [17, 4], "to": [17, 4] },
-    { "type": "ARCHER_ONLY", "from": [2, 2], "to": [3, 3] },
-    { "type": "ARCHER_ONLY", "from": [17, 5], "to": [18, 5] },
-    { "type": "ARCHER_ONLY", "from": [11, 5], "to": [12, 5] }
+    { "type": "ARCHER_ONLY", "from": [3, 2], "to": [3, 2] },
+    { "type": "ARCHER_ONLY", "from": [15, 5], "to": [15, 5] },
+    { "type": "ARCHER_ONLY", "from": [17, 5], "to": [17, 5] }
   ]
 }

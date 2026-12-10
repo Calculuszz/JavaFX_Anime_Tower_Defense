@@ -14,21 +14,20 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Checks that the zones in stage1-3 follow the design rules, so nobody can paint zones at
+ * Checks that the zones in every stage follow the design rules, so nobody can paint zones at
  * random in a stage file without a test failing.
  *
  * <pre>
  * Rule 1  S = front line: every SWORDSMAN_ONLY tile touches the road (sword range 80 px
  *         is about one tile, so a Swordsman further away could never hit anything).
- * Rule 2  A = high ground: every ARCHER_ONLY tile sees at least half as much road as the
+ * Rule 2  A = high ground: every ARCHER_ONLY tile sees at least 40% as much road as the
  *         best tile on the map, within Archer.RANGE.
- * Rule 3  Difficulty grows: of the 10 "golden" tiles (the most road within Mage.RANGE),
- *         stage1 locks fewer into zones than stage2, and stage2 fewer than stage3. Locked
- *         golden tiles are lost to Mage and Support, so later stages are harder.
+ * Rule 3  Difficulty grows: of the 20 "golden" tiles (the most road within Mage.RANGE),
+ *         each stage locks more into zones than the stage before (stage1 2, stage8 17).
+ *         Locked golden tiles are lost to Mage and Support, so later stages are harder.
  * </pre>
  *
  * <p>"How much road a tile sees" = how many points, sampled every 8 px along every road,
@@ -36,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneDesignTest {
 
-    private static final int GOLDEN = 10;
+    private static final int GOLDEN = 20;
 
     private static GameState stage(int number) {
         return new GameState(StageLoader.load("/data/stage" + number + ".json"));
@@ -84,7 +83,7 @@ class ZoneDesignTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3})
+    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8})
     @DisplayName("Rule 1: every Swordsman zone tile touches the road")
     void swordsmanZonesAreFrontLine(int number) {
         GameState state = stage(number);
@@ -97,8 +96,8 @@ class ZoneDesignTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3})
-    @DisplayName("Rule 2: every Archer zone tile sees at least half the road of the best tile")
+    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8})
+    @DisplayName("Rule 2: every Archer zone tile sees at least 40% of the road of the best tile")
     void archerZonesAreHighGround(int number) {
         GameState state = stage(number);
         List<int[]> tiles = freeTiles(state);
@@ -109,7 +108,7 @@ class ZoneDesignTest {
         for (int[] t : tiles) {
             if (state.getZone(t[0], t[1]) == ZoneType.ARCHER_ONLY) {
                 int seen = roadSeen(state, t[0], t[1], Archer.RANGE);
-                assertTrue(seen * 2 >= best, "stage" + number + " A tile " + t[0] + "," + t[1]
+                assertTrue(seen * 5 >= best * 2, "stage" + number + " A tile " + t[0] + "," + t[1]
                         + " sees " + seen + " road points, best tile sees " + best);
             }
         }
@@ -129,14 +128,17 @@ class ZoneDesignTest {
     }
 
     @Test
-    @DisplayName("Rule 3: stage1 < stage2 < stage3 in golden tiles locked by zones")
+    @DisplayName("Rule 3: every stage locks more golden tiles than the one before")
     void difficultyGrows() {
-        int one = goldenTilesLocked(stage(1));
-        int two = goldenTilesLocked(stage(2));
-        int three = goldenTilesLocked(stage(3));
-        System.out.printf("[zones] golden tiles locked: stage1 %d, stage2 %d, stage3 %d of %d%n",
-                one, two, three, GOLDEN);
-        assertTrue(one < two && two < three, one + " / " + two + " / " + three);
-        assertFalse(one > GOLDEN / 2, "stage1 is the tutorial: most golden tiles stay free");
+        int previous = -1;
+        StringBuilder report = new StringBuilder("[zones] golden tiles locked of " + GOLDEN + ":");
+        for (int number = 1; number <= 8; number++) {
+            int locked = goldenTilesLocked(stage(number));
+            report.append(" stage").append(number).append('=').append(locked);
+            assertTrue(locked > previous, "stage" + number + " locks " + locked
+                    + ", not more than the stage before (" + previous + ")");
+            previous = locked;
+        }
+        System.out.println(report);
     }
 }

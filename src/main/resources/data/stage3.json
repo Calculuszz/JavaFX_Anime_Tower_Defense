@@ -1,6 +1,6 @@
 {
   "name": "Snake Valley",
-  "startMoney": 580,
+  "startMoney": 400,
   "paths": [
     [[0, 480], [160, 480], [160, 96], [416, 96], [416, 480], [672, 480], [672, 96], [928, 96], [928, 288], [1280, 288]],
     [[0, 288], [672, 288], [672, 224], [928, 224], [928, 288], [1280, 288]]
@@ -18,22 +18,11 @@
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 7, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "BOSS", "count": 1, "interval": 4.50, "delay": 4.0, "path": 0 } ] }
   ],
   "zones": [
-    { "type": "SWORDSMAN_ONLY", "from": [3, 2], "to": [3, 3] },
-    { "type": "SWORDSMAN_ONLY", "from": [5, 2], "to": [5, 3] },
-    { "type": "SWORDSMAN_ONLY", "from": [11, 2], "to": [11, 2] },
-    { "type": "SWORDSMAN_ONLY", "from": [13, 2], "to": [13, 2] },
-    { "type": "SWORDSMAN_ONLY", "from": [15, 2], "to": [15, 2] },
-    { "type": "SWORDSMAN_ONLY", "from": [7, 2], "to": [7, 3] },
-    { "type": "SWORDSMAN_ONLY", "from": [3, 5], "to": [3, 5] },
-    { "type": "SWORDSMAN_ONLY", "from": [5, 5], "to": [5, 5] },
-    { "type": "SWORDSMAN_ONLY", "from": [7, 5], "to": [7, 5] },
-    { "type": "SWORDSMAN_ONLY", "from": [9, 5], "to": [9, 5] },
-    { "type": "ARCHER_ONLY", "from": [4, 2], "to": [4, 3] },
+    { "type": "SWORDSMAN_ONLY", "from": [15, 3], "to": [15, 3] },
     { "type": "ARCHER_ONLY", "from": [12, 2], "to": [12, 2] },
-    { "type": "ARCHER_ONLY", "from": [8, 2], "to": [9, 3] },
-    { "type": "ARCHER_ONLY", "from": [11, 4], "to": [13, 4] },
-    { "type": "ARCHER_ONLY", "from": [4, 5], "to": [4, 6] },
-    { "type": "ARCHER_ONLY", "from": [8, 5], "to": [8, 6] },
-    { "type": "ARCHER_ONLY", "from": [15, 3], "to": [16, 3] }
+    { "type": "ARCHER_ONLY", "from": [4, 3], "to": [4, 3] },
+    { "type": "ARCHER_ONLY", "from": [16, 3], "to": [16, 3] },
+    { "type": "ARCHER_ONLY", "from": [12, 4], "to": [12, 4] },
+    { "type": "ARCHER_ONLY", "from": [8, 5], "to": [8, 5] }
   ]
 }
