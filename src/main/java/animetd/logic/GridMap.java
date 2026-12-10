@@ -1,6 +1,9 @@
 package animetd.logic;
 
+import animetd.data.ZoneData;
+import animetd.data.ZoneType;
 import animetd.entity.Unit;
+import animetd.entity.UnitLine;
 import animetd.util.Constants;
 
 import java.util.List;
@@ -24,6 +27,8 @@ public final class GridMap {
 
     private final boolean[][] road = new boolean[Constants.MAP_ROWS][Constants.MAP_COLS];
     private final Unit[][] units = new Unit[Constants.MAP_ROWS][Constants.MAP_COLS];
+    /** Placement zone of each tile, {@code null} for "no zone" (every unit allowed). */
+    private final ZoneType[][] zones = new ZoneType[Constants.MAP_ROWS][Constants.MAP_COLS];
 
     /**
      * Creates the grid for a stage with one road.
@@ -63,6 +68,51 @@ public final class GridMap {
         if (isInside(col, row)) {   // a road may start or end just outside the map
             road[row][col] = true;
         }
+    }
+
+    /**
+     * Marks every tile of a zone rectangle. A later zone overwrites an earlier one where
+     * they overlap, so a stage file can paint a big zone and then a smaller one on top.
+     *
+     * @param zone the rectangle and its type
+     * @throws IllegalArgumentException if {@code zone} or its type is null
+     */
+    public void addZone(ZoneData zone) {
+        if (zone == null || zone.type() == null) {
+            throw new IllegalArgumentException("zone and its type must not be null");
+        }
+        for (int row = zone.minRow(); row <= zone.maxRow(); row++) {
+            for (int col = zone.minCol(); col <= zone.maxCol(); col++) {
+                if (isInside(col, row)) {
+                    zones[row][col] = zone.type();
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns the placement zone of a tile.
+     *
+     * @param col column
+     * @param row row
+     * @return the zone, or {@code null} if the tile has no zone or is outside the map
+     */
+    public ZoneType getZone(int col, int row) {
+        return isInside(col, row) ? zones[row][col] : null;
+    }
+
+    /**
+     * Returns whether the zone of a tile lets a unit of this line stand there. A tile
+     * without a zone lets every line in. Road and taken tiles are not checked here.
+     *
+     * @param col  column
+     * @param row  row
+     * @param line the unit's line
+     * @return {@code true} if the tile has no zone or its zone allows the line
+     */
+    public boolean zoneAllows(int col, int row, UnitLine line) {
+        ZoneType zone = getZone(col, row);
+        return zone == null || zone.allows(line);
     }
 
     /**

@@ -19,5 +19,10 @@ public enum PlaceResult {
     /** The unit type is not in the team brought into this stage. */
     NOT_IN_TEAM,
     /** This unit's line already has as many units on the map as its limit allows. */
-    LIMIT_REACHED
+    LIMIT_REACHED,
+    /**
+     * The tile is in a zone made for another line, e.g. an Archer on a
+     * {@link animetd.data.ZoneType#SWORDSMAN_ONLY} tile.
+     */
+    WRONG_ZONE
 }
