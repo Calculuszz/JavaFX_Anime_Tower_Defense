@@ -3,7 +3,9 @@ package animetd.logic;
 import animetd.data.StageData;
 import animetd.data.StageId;
 import animetd.data.StageLoader;
+import animetd.data.ZoneType;
 import animetd.entity.Unit;
+import animetd.entity.UnitLine;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 import org.junit.jupiter.api.DisplayName;
@@ -103,9 +105,10 @@ class FullStageTest {
             // Buy a unit on the next free spot when possible, otherwise upgrade the cheapest.
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
-                UnitType type = buyOrder[next[0] % buyOrder.length];
-                if (state.placeUnit(type, spot[0], spot[1]) == PlaceResult.OK) {
-                    next[0]++;
+                UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
+                PlaceResult result = state.placeUnit(type, spot[0], spot[1]);
+                if (result == PlaceResult.OK || result == PlaceResult.LIMIT_REACHED) {
+                    next[0]++;   // placed, or this line is full: move on to the next spot
                 }
             }
             for (Unit u : state.getUnits()) {
@@ -152,15 +155,29 @@ class FullStageTest {
         return playToEnd(state, () -> {
             if (next[0] < spots.size()) {
                 int[] spot = spots.get(next[0]);
-                UnitType type = buyOrder[next[0] % buyOrder.length];
-                if (state.placeUnit(type, spot[0], spot[1]) == PlaceResult.OK) {
-                    next[0]++;
+                UnitType type = typeForSpot(state, spot, buyOrder[next[0] % buyOrder.length]);
+                PlaceResult result = state.placeUnit(type, spot[0], spot[1]);
+                if (result == PlaceResult.OK || result == PlaceResult.LIMIT_REACHED) {
+                    next[0]++;   // placed, or this line is full: move on to the next spot
                 }
             }
             for (Unit u : state.getUnits()) {
                 state.upgradeUnit(u);
             }
         });
+    }
+
+    /**
+     * Picks what the bot buys for a spot: its usual choice on a tile with no zone, or the
+     * zone's own line on a zone tile (a Swordsman on SWORDSMAN_ONLY, an Archer on
+     * ARCHER_ONLY), like a player who reads the map colours.
+     */
+    private static UnitType typeForSpot(GameState state, int[] spot, UnitType usual) {
+        ZoneType zone = state.getZone(spot[0], spot[1]);
+        if (zone == null) {
+            return usual;
+        }
+        return zone.getAllowedLine() == UnitLine.SWORDSMAN ? UnitType.SWORDSMAN : UnitType.ARCHER;
     }
 
     /** Free tiles next to a road, the ones with the most road tiles within 2 tiles first. */

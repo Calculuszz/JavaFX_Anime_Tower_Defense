@@ -16,5 +16,11 @@
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 7, "interval": 1.00, "delay": 2.0, "path": 1 }, { "type": "SPLITTER", "count": 3, "interval": 2.20, "delay": 4.0, "path": 1 } ] },
     { "groups": [ { "type": "TANK", "count": 8, "interval": 1.60, "delay": 0.0, "path": 0 }, { "type": "FAST", "count": 14, "interval": 0.45, "delay": 2.0, "path": 1 }, { "type": "HEALER", "count": 2, "interval": 2.80, "delay": 3.0, "path": 1 }, { "type": "SHIELD", "count": 7, "interval": 1.00, "delay": 4.0, "path": 0 } ] },
     { "groups": [ { "type": "TANK", "count": 7, "interval": 1.80, "delay": 0.0, "path": 0 }, { "type": "SHIELD", "count": 7, "interval": 1.20, "delay": 2.0, "path": 1 }, { "type": "BOSS", "count": 1, "interval": 4.50, "delay": 4.0, "path": 0 } ] }
+  ],
+  "zones": [
+    { "type": "SWORDSMAN_ONLY", "from": [3, 2], "to": [5, 3] },
+    { "type": "ARCHER_ONLY", "from": [7, 1], "to": [9, 3] },
+    { "type": "ARCHER_ONLY", "from": [3, 5], "to": [5, 6] },
+    { "type": "SWORDSMAN_ONLY", "from": [11, 2], "to": [13, 2] }
   ]
 }

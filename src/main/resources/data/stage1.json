@@ -34,5 +34,9 @@
     { "groups": [ { "type": "BOSS", "count": 1, "interval": 0 },
                   { "type": "NORMAL", "count": 10, "interval": 1.0, "delay": 3 },
                   { "type": "TANK", "count": 3, "interval": 3.0, "delay": 6 } ] }
+  ],
+  "zones": [
+    { "type": "SWORDSMAN_ONLY", "from": [6, 4], "to": [7, 5] },
+    { "type": "ARCHER_ONLY", "from": [11, 2], "to": [12, 3] }
   ]
 }
