@@ -8,6 +8,7 @@ import animetd.entity.Renderable;
 import animetd.entity.SkillUser;
 import animetd.entity.TargetMode;
 import animetd.entity.Unit;
+import animetd.entity.UnitLine;
 import animetd.entity.UnitType;
 import animetd.util.Constants;
 
@@ -252,6 +253,7 @@ public class GameState implements GameStateView {
      *
      * <pre>
      * placeUnit(ARCHER, 5, 2) with 300 money:
+     *   Archers on the map 0 < limit 7         ok
      *   tile is not road and inside the map    ok
      *   tile is empty                          ok
      *   300 >= 120                             ok
@@ -270,6 +272,9 @@ public class GameState implements GameStateView {
         }
         if (!team.contains(type)) {
             return PlaceResult.NOT_IN_TEAM;
+        }
+        if (getPlacedCount(type.getLine()) >= getUnitLimit(type.getLine())) {
+            return PlaceResult.LIMIT_REACHED;
         }
         if (!grid.isInside(col, row) || grid.isRoad(col, row)) {
             return PlaceResult.NOT_BUILDABLE;
@@ -348,6 +353,43 @@ public class GameState implements GameStateView {
      */
     public Unit getUnitAt(int col, int row) {
         return grid.getUnitAt(col, row);
+    }
+
+    /**
+     * Counts the units of one line standing on the map right now. A sold unit is no longer
+     * in the list, so selling frees its place. Example: 2 Mages and 1 Archer placed,
+     * {@code getPlacedCount(MAGE)} is 2.
+     *
+     * @param line the line to count
+     * @return how many units of that line are placed
+     * @throws IllegalArgumentException if {@code line} is null
+     */
+    public int getPlacedCount(UnitLine line) {
+        if (line == null) {
+            throw new IllegalArgumentException("line must not be null");
+        }
+        int count = 0;
+        for (Unit unit : units) {
+            if (unit.getType().getLine() == line) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Returns how many units of one line may stand on the map at the same time, so the GUI
+     * can show "2/3" on a unit card.
+     *
+     * @param line the line to ask about
+     * @return the limit, for example 3 for {@code MAGE}
+     * @throws IllegalArgumentException if {@code line} is null
+     */
+    public int getUnitLimit(UnitLine line) {
+        if (line == null) {
+            throw new IllegalArgumentException("line must not be null");
+        }
+        return line.getMaxCount();
     }
 
     /**

@@ -53,4 +53,19 @@ public enum UnitLine {
             case SUPPORT -> Support.DAMAGE;
         };
     }
+
+    /**
+     * How many units of this line can stand on the map at the same time, for example
+     * Mage = 3. Read from the unit classes, the same way as {@link #getBaseCost()}.
+     *
+     * @return the placement limit of this line
+     */
+    public int getMaxCount() {
+        return switch (this) {
+            case SWORDSMAN -> Swordsman.MAX_COUNT;
+            case ARCHER -> Archer.MAX_COUNT;
+            case MAGE -> Mage.MAX_COUNT;
+            case SUPPORT -> Support.MAX_COUNT;
+        };
+    }
 }

@@ -14,6 +14,8 @@ import java.util.List;
 public class Archer extends Unit {
 
     /** Price. */
+    /** How many of this line can stand on the map at the same time. */
+    public static final int MAX_COUNT = 7;
     public static final int COST = 120;
     /** Damage per arrow. */
     public static final int DAMAGE = 15;

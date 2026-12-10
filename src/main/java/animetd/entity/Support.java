@@ -17,6 +17,8 @@ import java.util.List;
 public class Support extends Unit {
 
     /** Price. */
+    /** How many of this line can stand on the map at the same time. */
+    public static final int MAX_COUNT = 2;
     public static final int COST = 150;
     /** Support units deal no damage. */
     public static final int DAMAGE = 0;
