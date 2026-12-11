@@ -84,6 +84,11 @@ public class BossEnemy extends Enemy implements SkillUser {
             NormalEnemy minion = new NormalEnemy(getPath());
             // Allowed because Enemy and BossEnemy are in the same package (protected access).
             minion.setDistanceTravelled(getDistanceTravelled());
+            // Minions are as tough as the wave they appear in.
+            double hpMult = state.getEnemyHpMultiplier();
+            if (hpMult > 1.0) {
+                minion.scaleHp(hpMult);
+            }
             state.spawnEnemy(minion);
         }
         skillTimer = SKILL_COOLDOWN;

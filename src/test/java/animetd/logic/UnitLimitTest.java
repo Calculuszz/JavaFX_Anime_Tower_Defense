@@ -26,8 +26,8 @@ class UnitLimitTest {
     @DisplayName("Each line has the agreed limit")
     void limits() {
         GameState state = new GameState();
-        assertEquals(5, state.getUnitLimit(UnitLine.SWORDSMAN));
-        assertEquals(5, state.getUnitLimit(UnitLine.ARCHER));
+        assertEquals(4, state.getUnitLimit(UnitLine.SWORDSMAN));
+        assertEquals(4, state.getUnitLimit(UnitLine.ARCHER));
         assertEquals(3, state.getUnitLimit(UnitLine.MAGE));
         assertEquals(2, state.getUnitLimit(UnitLine.SUPPORT));
     }
@@ -83,13 +83,13 @@ class UnitLimitTest {
     }
 
     @Test
-    @DisplayName("5 Swordsmen fit, the 6th is refused")
-    void sixthSwordsmanRefused() {
+    @DisplayName("4 Swordsmen fit, the 5th is refused")
+    void fifthSwordsmanRefused() {
         GameState state = richStage();
-        for (int col = 0; col < 5; col++) {
+        for (int col = 0; col < 4; col++) {
             assertEquals(PlaceResult.OK, state.placeUnit(UnitType.SWORDSMAN, col, 1));
         }
-        assertEquals(PlaceResult.LIMIT_REACHED, state.placeUnit(UnitType.SWORDSMAN, 5, 1));
+        assertEquals(PlaceResult.LIMIT_REACHED, state.placeUnit(UnitType.SWORDSMAN, 4, 1));
     }
 
     @Test

@@ -111,8 +111,12 @@ class FullStageTest {
                     next[0]++;   // placed, or nobody fits here: move on to the next spot
                 }
             }
+            // Keep enough money for the next unit, so cheap upgrades do not starve buying.
+            int reserve = next[0] < spots.size() ? buyOrder[next[0] % buyOrder.length].getCost() : 0;
             for (Unit u : state.getUnits()) {
-                state.upgradeUnit(u);
+                if (state.getMoney() - u.getUpgradeCost() >= reserve) {
+                    state.upgradeUnit(u);
+                }
             }
         });
 

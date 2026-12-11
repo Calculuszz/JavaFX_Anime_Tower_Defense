@@ -141,11 +141,10 @@ public class GameState implements GameStateView {
         }
         double dt = deltaSeconds * speed;
         // 1. New enemies from the timetable.
-        double hpMult = waveManager.isInfinite()
-                ? InfiniteWaveGenerator.hpMultiplierForWave(waveManager.getCurrentWave())
-                : 1.0;
+        //    Each one gets the HP multiplier of the current wave (see getEnemyHpMultiplier).
         for (SpawnRequest request : waveManager.update(dt, enemies.isEmpty())) {
             Enemy spawned = request.type().create(paths.get(request.pathIndex()));
+            double hpMult = getEnemyHpMultiplier();
             if (hpMult > 1.0) {
                 spawned.scaleHp(hpMult);
             }
@@ -259,7 +258,7 @@ public class GameState implements GameStateView {
      *
      * <pre>
      * placeUnit(ARCHER, 5, 2) with 300 money:
-     *   Archers on the map 0 < limit 5         ok
+     *   Archers on the map 0 &lt; limit 4      ok
      *   tile is not road and inside the map    ok
      *   tile is RANGED (or map has no zones)   ok
      *   tile is empty                          ok
@@ -575,6 +574,21 @@ public class GameState implements GameStateView {
      */
     public List<Path> getPaths() {
         return paths;
+    }
+
+    /**
+     * Returns how much tougher enemies of the current wave are than their base HP.
+     * Normal stages use {@link WaveManager#hpMultiplierForWave(int)} (+7% per wave);
+     * Infinite Mode keeps its own curve, {@link InfiniteWaveGenerator#hpMultiplierForWave(int)}.
+     * The waves and the boss's summon both use it, so every enemy of a wave matches.
+     *
+     * @return the multiplier, {@code 1.0} or more
+     */
+    public double getEnemyHpMultiplier() {
+        int wave = waveManager.getCurrentWave();
+        return waveManager.isInfinite()
+                ? InfiniteWaveGenerator.hpMultiplierForWave(wave)
+                : WaveManager.hpMultiplierForWave(wave);
     }
 
     /**
