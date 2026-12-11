@@ -29,6 +29,12 @@ public class WaveManager {
     /** Seconds of break before each wave. */
     public static final double BREAK_SECONDS = 10.0;
 
+    /**
+     * Extra enemy HP per wave in a normal stage: {@code 0.07} means +7% of the base HP
+     * for every wave after the first.
+     */
+    public static final double HP_GROWTH_PER_WAVE = 0.07;
+
     /** One entry of the timetable: at {@code time} seconds into the wave, send {@code request}. */
     private record ScheduledSpawn(double time, SpawnRequest request) {
     }
@@ -158,6 +164,27 @@ public class WaveManager {
      */
     public int getCurrentWave() {
         return waveIndex + 1;
+    }
+
+    /**
+     * Returns the HP multiplier for enemies of a normal (non-infinite) stage.
+     * It grows in a straight line: {@code 1 + (wave - 1) * HP_GROWTH_PER_WAVE}.
+     *
+     * <pre>
+     * wave        1     2     5     10
+     * multiplier  1.00  1.07  1.28  1.63
+     * NORMAL HP   60    64    77    98
+     * </pre>
+     *
+     * @param waveNumber the wave, counted from 1
+     * @return the multiplier, {@code 1.0} on wave 1 and bigger after
+     * @throws IllegalArgumentException if {@code waveNumber < 1}
+     */
+    public static double hpMultiplierForWave(int waveNumber) {
+        if (waveNumber < 1) {
+            throw new IllegalArgumentException("waveNumber must be >= 1");
+        }
+        return 1.0 + (waveNumber - 1) * HP_GROWTH_PER_WAVE;
     }
 
     /**

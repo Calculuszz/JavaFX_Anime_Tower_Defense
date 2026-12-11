@@ -51,7 +51,7 @@ Branch นี้แตกจาก `main` (หลัง PR #8) มี 3 ฟี�
 
 ความยาก: ช่องโซนลดลงทีละด่าน (MELEE/RANGED) stage1 10/14 → stage8 6/9
 
-**Unit limit** ต่อสาย เท่ากันทุกด่าน: Swordsman 5, Archer 5, Mage 3, Support 2 (`MAX_COUNT` ในแต่ละคลาส)
+**Unit limit** ต่อสาย เท่ากันทุกด่าน: Swordsman 4, Archer 4, Mage 3, Support 2 (`MAX_COUNT` ในแต่ละคลาส)
 
 **อัปเกรด** ★1→★5 แล้วเลือกสาย 1 ครั้ง ฟรี (`UnitPath`):
 | สาย | ผล |
