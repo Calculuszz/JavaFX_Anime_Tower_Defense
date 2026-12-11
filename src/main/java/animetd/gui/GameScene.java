@@ -1961,6 +1961,12 @@ public class GameScene extends BaseScene {
         double drawX = e.getX() - baseSize / 2;
         double drawY = e.getY() - baseSize / 2 - hover;
 
+        // Mirror the enemy art left<->right around the enemy's centre x,
+        // because the sprite files face the opposite way to how enemies walk.
+        gc.save();
+        gc.translate(e.getX(), 0);
+        gc.scale(-1, 1);
+        gc.translate(-e.getX(), 0);
         String sheetPath = ResourceLoader.sheetPath(e.getSpriteKey());
         if (ResourceLoader.exists(sheetPath)) {
             SpriteAnimation anim = enemyAnims.computeIfAbsent(e,
@@ -1970,6 +1976,7 @@ public class GameScene extends BaseScene {
             Image sprite = ResourceLoader.getImage(ResourceLoader.spritePath(e.getSpriteKey()));
             gc.drawImage(sprite, drawX, drawY, baseSize, baseSize);
         }
+        gc.restore();
 
         // Hit Flash (bright additive white flash when struck!)
         Double flash = enemyHitFlash.get(e);
