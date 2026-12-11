@@ -19,18 +19,20 @@
   ],
   "zones": [
     { "type": "MELEE", "from": [8, 2], "to": [8, 2] },
-    { "type": "MELEE", "from": [14, 2], "to": [14, 2] },
-    { "type": "MELEE", "from": [18, 2], "to": [19, 2] },
+    { "type": "MELEE", "from": [14, 2], "to": [15, 2] },
     { "type": "MELEE", "from": [4, 3], "to": [4, 3] },
-    { "type": "MELEE", "from": [18, 4], "to": [19, 4] },
+    { "type": "MELEE", "from": [9, 4], "to": [9, 4] },
+    { "type": "MELEE", "from": [17, 4], "to": [17, 4] },
     { "type": "MELEE", "from": [4, 5], "to": [4, 5] },
-    { "type": "RANGED", "from": [6, 1], "to": [6, 1] },
-    { "type": "RANGED", "from": [15, 2], "to": [17, 2] },
+    { "type": "MELEE", "from": [6, 6], "to": [6, 6] },
+    { "type": "RANGED", "from": [7, 1], "to": [7, 1] },
+    { "type": "RANGED", "from": [13, 2], "to": [13, 2] },
     { "type": "RANGED", "from": [3, 4], "to": [3, 4] },
     { "type": "RANGED", "from": [10, 4], "to": [11, 4] },
-    { "type": "RANGED", "from": [17, 4], "to": [17, 4] },
+    { "type": "RANGED", "from": [3, 5], "to": [3, 5] },
+    { "type": "RANGED", "from": [8, 5], "to": [8, 5] },
     { "type": "RANGED", "from": [10, 5], "to": [11, 5] },
-    { "type": "RANGED", "from": [16, 5], "to": [16, 5] },
-    { "type": "RANGED", "from": [6, 6], "to": [6, 6] }
+    { "type": "RANGED", "from": [13, 5], "to": [13, 5] },
+    { "type": "RANGED", "from": [15, 5], "to": [16, 5] }
   ]
 }

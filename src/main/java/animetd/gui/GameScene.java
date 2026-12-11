@@ -40,6 +40,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.PixelReader;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
@@ -79,6 +80,8 @@ public class GameScene extends BaseScene {
     private StageData currentStageData;
     private GameState gameState;
     private Image mapBackground;
+    /** Brightness (0 dark to 1 bright) of the map picture under each tile, row first. */
+    private double[][] tileBrightness = new double[Constants.MAP_ROWS][Constants.MAP_COLS];
 
     // Rendering & loop
     private Canvas canvas;
@@ -512,6 +515,7 @@ public class GameScene extends BaseScene {
                     : new GameState(data);
         }
         mapBackground = ResourceLoader.getImage(StageSelectScene.stageBackgroundPath(stageId));
+        tileBrightness = measureTileBrightness(mapBackground);
 
         placingType = null;
         selectedUnit = null;
@@ -1712,37 +1716,133 @@ public class GameScene extends BaseScene {
     }
 
     /**
-     * Tints the map by zone: blue for MELEE, orange for RANGED with a small letter in the
-     * corner, and darkens scenery tiles (no zone) on a stage that uses zones. Brighter while
-     * the player is holding a unit.
+     * Measures how bright the map picture is under each tile, once per stage, by sampling a
+     * 4 x 4 grid of pixels in the tile. Used to put a darker plate under zones on bright maps.
+     *
+     * @param image the map picture, may be null or not loaded
+     * @return brightness 0 to 1 for each tile, row first; all 0 if the picture cannot be read
+     */
+    private static double[][] measureTileBrightness(Image image) {
+        double[][] result = new double[Constants.MAP_ROWS][Constants.MAP_COLS];
+        if (image == null || image.getPixelReader() == null || image.getWidth() <= 0) {
+            return result;
+        }
+        PixelReader reader = image.getPixelReader();
+        double sx = image.getWidth() / Constants.MAP_WIDTH;
+        double sy = image.getHeight() / Constants.MAP_HEIGHT;
+        double t = Constants.TILE_SIZE;
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                double sum = 0;
+                for (int i = 0; i < 4; i++) {
+                    for (int j = 0; j < 4; j++) {
+                        int px = (int) Math.min(image.getWidth() - 1, (c * t + (i + 0.5) * t / 4) * sx);
+                        int py = (int) Math.min(image.getHeight() - 1, (r * t + (j + 0.5) * t / 4) * sy);
+                        sum += reader.getColor(px, py).getBrightness();
+                    }
+                }
+                result[r][c] = sum / 16;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Draws the class zones so they stand apart from any map picture:
+     * <ol>
+     *   <li>a see-through grey plate under each zone tile, a little stronger where the
+     *       picture is bright (8% on a dark tile up to 30% on a white one);</li>
+     *   <li>a blue (MELEE) or orange (RANGED) fill;</li>
+     *   <li>an outline only around the outside of each group of tiles: a grey line
+     *       with a thin coloured line inside, so a group reads as one island;</li>
+     *   <li>an "M" or "R" badge on a grey circle.</li>
+     * </ol>
+     * Scenery tiles (no zone) are darkened while the player holds a unit, and the zones get
+     * a little stronger.
      */
     private void drawZones(GraphicsContext gc) {
         if (!gameState.hasZones()) {
             return;
         }
         boolean holding = placingType != null;
-        double alpha = holding ? 0.32 : 0.16;
         double t = Constants.TILE_SIZE;
         for (int r = 0; r < Constants.MAP_ROWS; r++) {
             for (int c = 0; c < Constants.MAP_COLS; c++) {
                 ZoneType zone = gameState.getZone(c, r);
+                double x = c * t;
+                double y = r * t;
                 if (zone == null) {
                     if (holding && gameState.canPlace(c, r)) {   // scenery, not road
-                        gc.setFill(Color.rgb(0, 0, 0, 0.35));
-                        gc.fillRect(c * t, r * t, t, t);
+                        gc.setFill(Color.rgb(40, 40, 48, 0.30));
+                        gc.fillRect(x, y, t, t);
                     }
                     continue;
                 }
-                boolean melee = zone == ZoneType.MELEE;
-                Color base = melee ? Color.rgb(80, 150, 255) : Color.rgb(255, 170, 60);
-                gc.setFill(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha));
-                gc.fillRect(c * t + 1, r * t + 1, t - 2, t - 2);
-                gc.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), alpha + 0.3));
-                gc.setLineWidth(1.5);
-                gc.strokeRect(c * t + 2, r * t + 2, t - 4, t - 4);
-                gc.setFill(Color.color(1, 1, 1, alpha + 0.4));
-                gc.fillText(melee ? "M" : "R", c * t + 6, r * t + 16);
+                double plate = 0.08 + 0.22 * Math.max(0, (tileBrightness[r][c] - 0.45) / 0.55);
+                gc.setFill(Color.rgb(70, 74, 84, Math.min(0.45, plate + (holding ? 0.08 : 0))));
+                gc.fillRect(x, y, t, t);
+                Color base = zone == ZoneType.MELEE ? Color.rgb(60, 130, 255) : Color.rgb(255, 140, 30);
+                gc.setFill(Color.color(base.getRed(), base.getGreen(), base.getBlue(), holding ? 0.30 : 0.18));
+                gc.fillRect(x, y, t, t);
             }
+        }
+        for (int r = 0; r < Constants.MAP_ROWS; r++) {
+            for (int c = 0; c < Constants.MAP_COLS; c++) {
+                ZoneType zone = gameState.getZone(c, r);
+                if (zone != null) {
+                    drawZoneEdges(gc, zone, c, r);
+                }
+            }
+        }
+    }
+
+    /**
+     * Draws the outline of one zone tile only on sides whose neighbour is not the same zone,
+     * then the tile's letter badge.
+     */
+    private void drawZoneEdges(GraphicsContext gc, ZoneType zone, int c, int r) {
+        double t = Constants.TILE_SIZE;
+        double x = c * t;
+        double y = r * t;
+        Color base = zone == ZoneType.MELEE ? Color.rgb(60, 130, 255) : Color.rgb(255, 140, 30);
+        boolean top = gameState.getZone(c, r - 1) != zone;
+        boolean bottom = gameState.getZone(c, r + 1) != zone;
+        boolean left = gameState.getZone(c - 1, r) != zone;
+        boolean right = gameState.getZone(c + 1, r) != zone;
+
+        gc.setStroke(Color.rgb(90, 94, 104, 0.55));  // outer grey line
+        gc.setLineWidth(3);
+        strokeSides(gc, x + 1, y + 1, t - 2, top, bottom, left, right);
+        gc.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), 0.75));  // inner coloured line
+        gc.setLineWidth(2);
+        strokeSides(gc, x + 3.5, y + 3.5, t - 7, top, bottom, left, right);
+
+        gc.setFill(Color.rgb(70, 74, 84, 0.55));
+        gc.fillOval(x + 5, y + 5, 18, 18);
+        gc.setStroke(base);
+        gc.setLineWidth(1);
+        gc.strokeOval(x + 5, y + 5, 18, 18);
+        gc.save();
+        gc.setFill(base.brighter());
+        gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText(zone == ZoneType.MELEE ? "M" : "R", x + 14, y + 18.5);
+        gc.restore();
+    }
+
+    private static void strokeSides(GraphicsContext gc, double x, double y, double size,
+                                    boolean top, boolean bottom, boolean left, boolean right) {
+        if (top) {
+            gc.strokeLine(x, y, x + size, y);
+        }
+        if (bottom) {
+            gc.strokeLine(x, y + size, x + size, y + size);
+        }
+        if (left) {
+            gc.strokeLine(x, y, x, y + size);
+        }
+        if (right) {
+            gc.strokeLine(x + size, y, x + size, y + size);
         }
     }
 
