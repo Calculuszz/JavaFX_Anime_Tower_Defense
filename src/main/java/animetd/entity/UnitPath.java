@@ -37,22 +37,38 @@ public enum UnitPath {
         this.cooldownMultiplier = cooldownMultiplier;
     }
 
-    /** @return the name shown on the GUI button, for example "Power" */
+    /**
+     * Returns the display name of this path.
+     *
+     * @return the name shown on the GUI button, for example "Power"
+     */
     public String getDisplayName() {
         return displayName;
     }
 
-    /** @return what damage is multiplied by, {@code 1.0} if this path leaves it alone */
+    /**
+     * Returns the damage multiplier applied by this path.
+     *
+     * @return what damage is multiplied by, {@code 1.0} if this path leaves it alone
+     */
     public double getDamageMultiplier() {
         return damageMultiplier;
     }
 
-    /** @return what range is multiplied by, {@code 1.0} if this path leaves it alone */
+    /**
+     * Returns the range multiplier applied by this path.
+     *
+     * @return what range is multiplied by, {@code 1.0} if this path leaves it alone
+     */
     public double getRangeMultiplier() {
         return rangeMultiplier;
     }
 
-    /** @return what the attack cooldown is multiplied by, below {@code 1.0} = faster */
+    /**
+     * Returns the attack cooldown multiplier applied by this path.
+     *
+     * @return what the attack cooldown is multiplied by, below {@code 1.0} = faster
+     */
     public double getCooldownMultiplier() {
         return cooldownMultiplier;
     }

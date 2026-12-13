@@ -21,22 +21,38 @@ package animetd.data;
  */
 public record ZoneData(ZoneType type, int[] from, int[] to) {
 
-    /** @return the leftmost column of the rectangle */
+    /**
+     * Returns the minimum column index covered by this zone.
+     *
+     * @return the leftmost column of the rectangle
+     */
     public int minCol() {
         return Math.min(from[0], to[0]);
     }
 
-    /** @return the rightmost column of the rectangle */
+    /**
+     * Returns the maximum column index covered by this zone.
+     *
+     * @return the rightmost column of the rectangle
+     */
     public int maxCol() {
         return Math.max(from[0], to[0]);
     }
 
-    /** @return the top row of the rectangle */
+    /**
+     * Returns the minimum row index covered by this zone.
+     *
+     * @return the top row of the rectangle
+     */
     public int minRow() {
         return Math.min(from[1], to[1]);
     }
 
-    /** @return the bottom row of the rectangle */
+    /**
+     * Returns the maximum row index covered by this zone.
+     *
+     * @return the bottom row of the rectangle
+     */
     public int maxRow() {
         return Math.max(from[1], to[1]);
     }
