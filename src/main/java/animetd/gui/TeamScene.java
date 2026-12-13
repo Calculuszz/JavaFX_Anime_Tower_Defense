@@ -153,13 +153,13 @@ public class TeamScene extends BaseScene {
 
         ImageView icon = createUnitAvatar(equipped, 68, 10);
 
-        Label slotTag = new Label(line.name() + " SLOT");
+        Label slotTag = new Label(line.name() + " SLOT  ·  " + equipped.getRarity().name());
         slotTag.setStyle("-fx-text-fill: #9fb0ff; -fx-font-size: 11px; -fx-font-weight: bold;");
 
         Label name = new Label(equipped.getDisplayName());
         name.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
 
-        Label rarity = new Label(equipped.getRarity().name() + "  |  Cost " + equipped.getCost()
+        Label rarity = new Label("Cost " + equipped.getCost()
                 + "  |  DMG " + equipped.getDamage());
         rarity.setStyle("-fx-text-fill: " + rarityColor + "; -fx-font-size: 12px; -fx-font-weight: bold;");
 
@@ -194,7 +194,7 @@ public class TeamScene extends BaseScene {
         Label rarity = new Label(type.getRarity().name());
         rarity.setStyle("-fx-text-fill: " + rarityColor + "; -fx-font-size: 11px; -fx-font-weight: bold;");
 
-        Label stats = new Label("$" + type.getCost() + " | DMG " + type.getDamage());
+        Label stats = new Label("Cost " + type.getCost() + " | DMG " + type.getDamage());
         stats.setStyle("-fx-text-fill: #c8d2ff; -fx-font-size: 12px;");
 
         VBox info = new VBox(2, name, rarity, stats);

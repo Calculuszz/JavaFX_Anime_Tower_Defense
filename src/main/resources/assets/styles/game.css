@@ -94,7 +94,10 @@
 }
 
 .action-button:disabled {
-    -fx-opacity: 0.42;
+    -fx-opacity: 1;
+    -fx-background-color: #1a1e36;
+    -fx-border-color: #3c4670;
+    -fx-text-fill: #8c96bd;
     -fx-cursor: default;
 }
 
@@ -134,8 +137,27 @@
 }
 
 .gold-button:disabled {
-    -fx-opacity: 0.40;
+    -fx-opacity: 1;
+    -fx-background-color: linear-gradient(to bottom, #4a4128, #352d1a);
+    -fx-border-color: #7a6a3c;
+    -fx-text-fill: #d8c690;
+    -fx-effect: null;
     -fx-cursor: default;
+}
+
+/* Buttons sink 1px when pressed, and show a gold edge when they have keyboard focus. */
+.gold-button:pressed, .action-button:pressed, .danger-button:pressed {
+    -fx-translate-y: 1;
+}
+
+.action-button:focused, .menu-button:focused, .danger-button:focused {
+    -fx-border-color: #ffe285;
+}
+
+/* Thin top bar on the battle screen */
+.battle-toolbar {
+    -fx-background-color: linear-gradient(to bottom, rgba(10, 13, 30, 0.96), rgba(17, 21, 43, 0.88));
+    -fx-border-color: transparent transparent #59648f transparent;
 }
 
 /* Tactical dark command panel with sharp edges and gold top accent */
@@ -197,4 +219,23 @@
 
 .scroll-pane > .viewport {
     -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar, .scroll-pane .scroll-bar .track {
+    -fx-background-color: rgba(17, 21, 43, 0.9);
+}
+
+.scroll-pane .scroll-bar .thumb {
+    -fx-background-color: #6a79a8;
+    -fx-background-radius: 4;
+}
+
+.scroll-pane .scroll-bar .increment-button, .scroll-pane .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane .scroll-bar .increment-arrow, .scroll-pane .scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
 }
