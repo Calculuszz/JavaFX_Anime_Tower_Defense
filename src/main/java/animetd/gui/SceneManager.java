@@ -6,7 +6,10 @@ import javafx.animation.TranslateTransition;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.InputEvent;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -89,6 +92,13 @@ public final class SceneManager {
         scene.widthProperty().addListener((obs, o, n) -> updateViewportScale());
         scene.heightProperty().addListener((obs, o, n) -> updateViewportScale());
 
+        // Ignore clicks and keys during the shutter wipe, so a second click cannot
+        // start another screen change while the first one is still playing.
+        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, this::blockWhileTransitioning);
+        scene.addEventFilter(MouseEvent.MOUSE_RELEASED, this::blockWhileTransitioning);
+        scene.addEventFilter(MouseEvent.MOUSE_CLICKED, this::blockWhileTransitioning);
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, this::blockWhileTransitioning);
+
         // Global F11 fullscreen toggle
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.F11) {
@@ -101,7 +111,15 @@ public final class SceneManager {
         stage.setResizable(true);
         stage.setMinWidth(960);
         stage.setMinHeight(540);
-        stage.setFullScreenExitHint("Press F11 or ESC to exit Fullscreen");
+        // Esc is the in-game Pause key, so only F11 leaves fullscreen.
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        stage.setFullScreenExitHint("Press F11 to exit fullscreen");
+    }
+
+    private void blockWhileTransitioning(InputEvent event) {
+        if (transitioning) {
+            event.consume();
+        }
     }
 
     private void updateViewportScale() {

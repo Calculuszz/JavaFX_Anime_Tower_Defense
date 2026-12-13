@@ -42,6 +42,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -218,7 +219,14 @@ public class GameScene extends BaseScene {
         getRoot().getChildren().addAll(pausePane, settingsPane, resultPane);
 
         getRoot().setFocusTraversable(true);
-        getRoot().setOnKeyPressed(e -> handleKeyPress(e.getCode()));
+        // An event filter runs before the focused button sees the key, so one press
+        // gives one command (a focused "Next Wave" button no longer also fires on Space).
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (isGameShortcut(event.getCode())) {
+                handleKeyPress(event.getCode());
+                event.consume();
+            }
+        });
 
         loop = new AnimationTimer() {
             @Override
@@ -446,6 +454,24 @@ public class GameScene extends BaseScene {
         }
     }
 
+    /**
+     * Decides whether a key belongs to the game. Keys that return {@code true} are handled by
+     * {@link #handleKeyPress(KeyCode)} and then consumed, so no button also reacts to them.
+     * Keys that return {@code false} go on to the focused button as normal.
+     */
+    private boolean isGameShortcut(KeyCode code) {
+        if (gameState == null) {
+            return false;
+        }
+        if (code == KeyCode.ESCAPE) {
+            return true;
+        }
+        // Space and 1-4 belong to the game only while it runs; when a menu is open
+        // they go to the focused menu button instead.
+        return gameState.getStatus() == GameStatus.RUNNING
+                && (code == KeyCode.SPACE || code.isDigitKey());
+    }
+
     private void handleKeyPress(KeyCode code) {
         if (gameState == null) {
             return;
@@ -626,6 +652,9 @@ public class GameScene extends BaseScene {
             Tooltip.install(card, tip);
 
             card.setOnMouseClicked(e -> {
+                if (gameState.getStatus() != GameStatus.RUNNING) {
+                    return;
+                }
                 playClickSound();
                 selectPlacingType(type);
             });
@@ -806,6 +835,9 @@ public class GameScene extends BaseScene {
                 ctx.getSoundManager().playSfx(SoundManager.Sfx.SELL);
             }
             unitAnims.remove(selectedUnit);
+            unitDropBounce.remove(selectedUnit);
+            lastUnitCanAttack.remove(selectedUnit);
+            lastUnitSkillReady.remove(selectedUnit);
             spawnBurstParticles(ux, uy, Color.web("#7effb2"), 12, 80, 0.4);
             floatingTexts.add(new FloatingText(ux, uy - 16, "+" + refund, Color.web("#7effb2")));
             selectedUnit = null;
@@ -814,7 +846,7 @@ public class GameScene extends BaseScene {
     }
 
     private void toggleSpeed() {
-        if (gameState == null) {
+        if (gameState == null || gameState.getStatus() != GameStatus.RUNNING) {
             return;
         }
         gameState.toggleSpeed();
@@ -914,7 +946,10 @@ public class GameScene extends BaseScene {
             checkBossMusic();
         }
 
-        updateVisualEffects(dt);
+        // Floating numbers, particles and rings stay frozen while the game is paused.
+        if (gameState.getStatus() != GameStatus.PAUSED) {
+            updateVisualEffects(dt);
+        }
         refreshTopHud();
         updateUnitCardSelection();
         if (selectedUnit != null) {
@@ -1314,7 +1349,7 @@ public class GameScene extends BaseScene {
             }
         }
 
-        resultPane.showResult(won, currentStageId, gameState.getCurrentWave(),
+        resultPane.showResult(won, currentStageId, gameState.getWavesCleared(),
                 gameState.getTotalWaves(), gameState.getBaseHp(), gameState.getMaxBaseHp(),
                 stars, gemsEarned);
     }
