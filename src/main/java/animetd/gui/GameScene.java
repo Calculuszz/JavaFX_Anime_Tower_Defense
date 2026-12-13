@@ -250,13 +250,15 @@ public class GameScene extends BaseScene {
         waveLabel.setStyle("-fx-text-fill: #a5e6ff; -fx-font-weight: bold; -fx-font-size: 15px;");
 
         fpsLabel = new Label("60 FPS");
-        fpsLabel.setStyle("-fx-text-fill: #9aa4c2; -fx-font-size: 12px;");
+        fpsLabel.setStyle("-fx-text-fill: #6f7896; -fx-font-size: 11px;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         nextWaveBtn = new Button("Next Wave");
         nextWaveBtn.getStyleClass().add("gold-button");
+        // Fixed width so the countdown text does not push the other buttons around.
+        nextWaveBtn.setMinWidth(150);
         nextWaveBtn.setStyle("-fx-padding: 5 12; -fx-font-size: 13px;");
         nextWaveBtn.setOnAction(e -> {
             playClickSound();
@@ -281,13 +283,12 @@ public class GameScene extends BaseScene {
             pauseGame();
         });
 
-        HBox bar = new HBox(16, stageTitleLabel, hpLabel, moneyLabel, waveLabel, fpsLabel,
-                spacer, nextWaveBtn, speedBtn, pauseBtn);
+        HBox bar = new HBox(16, stageTitleLabel, hpLabel, moneyLabel, waveLabel,
+                spacer, fpsLabel, nextWaveBtn, speedBtn, pauseBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(8, 16, 8, 16));
         bar.setMaxHeight(46);
-        bar.setStyle("-fx-background-color: rgba(14, 12, 34, 0.84); "
-                + "-fx-border-color: transparent transparent rgba(110, 100, 210, 0.5) transparent;");
+        bar.getStyleClass().add("battle-toolbar");
         return bar;
     }
 
@@ -346,8 +347,8 @@ public class GameScene extends BaseScene {
         inspectorBox.setVisible(false);
         inspectorBox.setManaged(false);
 
-        hintLabel = new Label("Select an operator on the right [1-4] and click a green tile to deploy.\n"
-                + "Right-click or ESC cancels. Click a deployed hero to Upgrade, Sell, or switch target mode.");
+        hintLabel = new Label("Pick a hero on the right [1-4], then click a matching zone: M = melee, R = ranged.\n"
+                + "Right-click or Esc cancels. Click a deployed hero to upgrade, sell or change target.");
         hintLabel.setStyle("-fx-text-fill: #b9c4e8; -fx-font-size: 12.5px;");
         hintLabel.setWrapText(true);
         hintLabel.setPrefWidth(460);
@@ -362,7 +363,7 @@ public class GameScene extends BaseScene {
         dpCounterLabel = new Label("◈ 300");
         dpCounterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 28px; -fx-font-weight: bold; "
                 + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 6, 0.3, 0, 2);");
-        Label dpCaption = new Label("DEPLOY COST [1-4]");
+        Label dpCaption = new Label("GOLD");
         dpCaption.setStyle("-fx-text-fill: #9aa7cc; -fx-font-size: 10px; -fx-font-weight: bold;");
         VBox dpBox = new VBox(2, dpCounterLabel, dpCaption);
         dpBox.setAlignment(Pos.CENTER_RIGHT);
@@ -435,7 +436,7 @@ public class GameScene extends BaseScene {
                 updateUnitCardSelection();
                 refreshInspector();
             }
-            case NOT_ENOUGH_MONEY -> showToast("Not enough cost for " + placingType.getDisplayName() + "!");
+            case NOT_ENOUGH_MONEY -> showToast("Not enough gold for " + placingType.getDisplayName() + "!");
             case OCCUPIED -> showToast("That tile is already occupied!");
             case NOT_BUILDABLE -> showToast("Cannot deploy on the road!");
             case NOT_IN_TEAM -> showToast("Unit is not in your active team!");
@@ -712,16 +713,16 @@ public class GameScene extends BaseScene {
             boolean affordable = money >= type.getCost() && !full;
 
             Label limitLbl = unitLimitLabels.get(i);
-            limitLbl.setText(placed + "/" + limit);
+            limitLbl.setText(full ? "FULL" : placed + "/" + limit);
             limitLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
                     + "-fx-text-fill: " + (full ? "#ff6b81" : "#9effc4")
                     + "; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 1 6;");
 
-            card.setTranslateY(selected ? -8 : 0);
+            card.setTranslateY(selected ? -6 : 0);
             card.setOpacity(affordable || selected ? 1.0 : 0.56);
             String borderColor = selected ? "#ffd94a" : (affordable ? rarityColorHex(type.getRarity()) : "#3a3f5c");
             card.setStyle("-fx-background-color: #161829; -fx-border-color: " + borderColor
-                    + "; -fx-border-width: " + (selected ? "3" : "2") + "; -fx-cursor: hand; "
+                    + "; -fx-border-width: 2; -fx-cursor: hand; "
                     + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 8, 0.25, 0, 3);");
             costLbl.setStyle("-fx-background-color: rgba(14, 16, 28, 0.88); "
                     + "-fx-text-fill: " + (money >= type.getCost() ? "#ffffff" : "#ff6b81")
